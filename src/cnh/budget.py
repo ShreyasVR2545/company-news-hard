@@ -17,7 +17,7 @@ class Plan:
     n_public: int = 100          # Openbenchmarks public set (control)
     n_hard: int = 80             # verified-set cap, set by the power simulation (docs/POWER.md)
     n_pilot: int = 15
-    pilot_vendors: tuple[str, ...] = ("tinyfish", "exa_lite")
+    pilot_vendors: tuple[str, ...] = ("tinyfish", "linkup_fast")
     smoke_calls_per_vendor: int = 2
     extract_overhead_tokens: int = 700   # prompt + question + 10 titles/URLs
     baseline_tokens: int = 150           # no-search call: prompt + question

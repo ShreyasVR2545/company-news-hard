@@ -27,14 +27,14 @@ last-resort backup judge only.
 | Vendor | Search calls | Usage (nominal / worst) | Free quota | Worst share | Min. at rate limit |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | tinyfish | 197 | 197 / 197 requests/day | 12000 | 2% | 7 |
-| exa_lite | 197 | 0.788 / 0.788 USD | 20 | 4% | 0 |
+| exa_lite | 182 | 0.728 / 0.728 USD | 20 | 4% | 0 |
 | tavily_advanced | 182 | 364 / 364 credits/month | 1000 | 36% | 2 |
-| linkup_fast | 182 | 0.91 / 0.91 USD/month | 20 | 5% | 3 |
+| linkup_fast | 197 | 0.985 / 0.985 USD/month | 20 | 5% | 3 |
 | firecrawl | 182 | 364 / 364 credits/month | 1000 | 36% | 18 |
 
 | Role | Calls (upper bound) | Tokens (est.) | Free limit | Days needed at limit |
 | --- | ---: | ---: | --- | ---: |
-| extractor | 1,125 | 3,015,645 | Gemini free gemini-3.5-flash-lite (RPM measured; RPD read at first daily 429): RPM 15 | RPD unknown until the first daily 429 |
+| extractor | 1,125 | 3,082,710 | Gemini free gemini-3.5-flash-lite (RPM measured; RPD read at first daily 429): RPM 15 | RPD unknown until the first daily 429 |
 | judge A | 1,125 | 843,750 | Groq free openai/gpt-oss-120b (user console, 2026-12-02): RPM 30, RPD 1,000, TPM 8,000, TPD 200,000 | 4.2 |
 | judge B | 1,080 | 810,000 | Groq free qwen/qwen3.8-27b (user console, 2026-12-02): RPM 30, RPD 1,000, TPM 8,000, TPD 200,000 | 4.0 |
 
@@ -49,7 +49,7 @@ running in parallel on separate per-model quotas.
 
 1. **Key day.** One smoke call per key (cached). List models from the Gemini, Groq and OpenRouter `/models`
    endpoints, and read the Gemini free limits in AI Studio.
-2. **Pilot day.** 15 questions on TinyFish and Exa (30 searches), 30 extractions + 15 no-search answers,
+2. **Pilot day.** 15 questions on TinyFish and Linkup `fast` (30 searches), 30 extractions + 15 no-search answers,
    Judge A on 45 items. This fits in one day.
 3. **Run day A.** All five vendors on all 160 questions inside one window of about 30 minutes (Firecrawl at
    10/min is the slowest). Extraction and judging start the same day.

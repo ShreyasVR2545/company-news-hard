@@ -59,7 +59,8 @@ Every question must meet all of these:
 
 1. It is about one company event in one of the six categories, first publicly reported between
    **2026-09-15** and **7 days before the search run**. Questions younger than 7 days at run time are excluded
-   automatically.
+   automatically. Within 48 hours before the Phase 4 run, every `implicit_time` question is re-checked for a
+  newer event of the same type. Any change goes to the human reviewer and is listed as an amendment.
 2. The full gold answer appears in one document, either a primary source (newsroom, press wire, regulator) or
    a reputable outlet. A second independent source confirms it, or the question carries a `single_source`
    flag. At least one source is free to read in English.
@@ -102,8 +103,8 @@ Their public set has only 3 new-office and 2 headcount questions.
 
 ### Pilot and target difficulty
 
-- **Pilot:** 15 verified questions, run on TinyFish and Exa `lite`, plus extraction, Judge A and the
-  no-search baseline.
+- **Pilot:** 15 verified questions, run on TinyFish and Linkup `fast`, plus extraction, Judge A and the
+  no-search baseline. Linkup returns the longest snippets (about 6K tokens), so it stress-tests the extractor.
 - **Target:** the better of the two vendors scores 60–85%.
 - **Adjustment rule:** if the best score is above 90% or below 40%, the design changes at the level of tag
   quotas (more or less `low_coverage` and `precision`), never for individual questions. With n = 15 the 95% CI
@@ -117,8 +118,8 @@ Their public set has only 3 new-office and 2 headcount questions.
 - Every pair gets an exact two-sided McNemar test per set, reported uncorrected and Holm-corrected (10 pairs
   per set). Tiers are built top-down from the leader as on the Openbenchmarks board, which uses uncorrected
   tests; we report both versions.
-- Every result is reported with and without flagged leakage hits, and also by tag and by category
-  (descriptive only).
+- **Primary analysis:** all hits, Judge A verdicts. Without-flagged-hits, Judge B and both-correct are
+  sensitivity analyses. Per-tag and per-category results are descriptive only, with no tests.
 
 ### Planned size and power
 
