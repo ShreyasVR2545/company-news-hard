@@ -30,14 +30,14 @@ CATEGORIES = ("hires", "financing", "product_launches", "acquirers", "new_office
 
 # First matching rule wins, so the order matters (e.g. "equity offering" is financing, not a product).
 _RULES: tuple[tuple[str, re.Pattern[str]], ...] = (
-    ("headcount_cuts", re.compile(r"\blay(?:ing)? off\b|\blayoffs?\b|\bemployees\b", re.I)),
-    ("financing", re.compile(r"\braise\b|\bfunding\b|\bfinancing\b|private[- ]placement|equity offering", re.I)),
-    ("acquirers", re.compile(r"\bacqui(?:r|sition)|\btakeover\b", re.I)),
-    ("new_offices", re.compile(r"^where did\b.*\bopen\b", re.I)),
+    ("headcount_cuts", re.compile(r"\blay(?:ing)? off\b|\blayoffs?\b|\bemployees\b", re.IGNORECASE)),
+    ("financing", re.compile(r"\braise\b|\bfunding\b|\bfinancing\b|private[- ]placement|equity offering", re.IGNORECASE)),
+    ("acquirers", re.compile(r"\bacqui(?:r|sition)|\btakeover\b", re.IGNORECASE)),
+    ("new_offices", re.compile(r"^where did\b.*\bopen\b", re.IGNORECASE)),
     ("hires", re.compile(r"\bCEO\b|\bchief\b|\bappoint|\belected\b|\bnamed\b|\bpromoted\b|board of directors"
-                         r"|\bpresident\b|\bdirector\b", re.I)),
+                         r"|\bpresident\b|\bdirector\b", re.IGNORECASE)),
     ("product_launches", re.compile(r"\blaunch|\bunveil|generally available|\boffering\b|\bproduct\b|\bannounce",
-                                    re.I)),
+                                    re.IGNORECASE)),
 )
 
 
@@ -56,7 +56,7 @@ def git_blob_sha1(content: bytes) -> str:
 
 def _get(url: str, timeout: int = 60) -> bytes:
     request = urllib.request.Request(url, headers={"User-Agent": "company-news-hard/0.1"})
-    with urllib.request.urlopen(request, timeout=timeout) as response:  # noqa: S310 (fixed https URLs)
+    with urllib.request.urlopen(request, timeout=timeout) as response:
         return response.read()
 
 

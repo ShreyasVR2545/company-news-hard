@@ -12,7 +12,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-from cnh import public_set  # noqa: E402
+from cnh import public_set
 
 RAW_CACHE = ROOT / "cache" / "hf" / "OB-Company-News" / public_set.HF_REVISION / "eval.jsonl"
 OUTPUT = ROOT / "data" / "public" / "company_news_public.jsonl"
