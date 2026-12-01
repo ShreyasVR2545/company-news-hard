@@ -51,3 +51,41 @@ protocol drift.
 
 **Choice: A.** The site footer states data is CC-BY-4.0, so redistribution with credit is allowed, and
 pinning makes the control set reproducible. One caveat is recorded: the HF card itself has no license field.
+
+## D1.1 What makes a question "hard" (Phase 1, 2026-12-02)
+
+All three options keep the Openbenchmarks protocol (one call, 10 results, snippets only) and combine axes.
+
+| Option | Validity | Cost | Effort | Value | Total |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| A. **Coverage-first**: small, private or non-US companies + events 2–8 weeks old; ask the headline fact | 4 | 5 | 4 | 4 | 17 |
+| B. **Precision-first**: medium-coverage companies; ask a secondary detail (exact figure, full title, city, lead investor) + "latest" phrasing with an older same-type event | 4 | 5 | 3 | 4 | 16 |
+| C. **Stratified multi-axis**: every question carries at least 2 of 5 tagged axes (low coverage, disambiguation, precision, recency, implicit time), with per-axis quotas and the six categories balanced | 5 | 5 | 3 | 5 | 18 |
+
+**Choice: C.** No single mechanism decides the score, which avoids a floor effect (A alone risks near-zero
+scores) and a single-vendor skew (B alone mostly rewards snippet length). The tags give a per-axis breakdown, so
+Openbenchmarks can see which kind of hardness separates providers. That is worth the extra tagging effort.
+
+## D1.2 Which Gemini model extracts
+
+| Option | Validity | Cost | Effort | Value | Total |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| A. `gemini-3.8-flash` (strongest; 5 RPM measured, ~50% 503s on 2026-12-02) | 5 | 5 | 2 | 4 | 16 |
+| B. `gemini-3.5-flash-lite` (15 RPM measured, no errors in 16 calls) | 4 | 5 | 5 | 4 | 18 |
+| C. `gemma-4-31b-it` (open weights; mostly 503 on 2026-12-02) | 3 | 5 | 2 | 3 | 13 |
+
+**Choice: B, pinned by full model ID.** It is the only candidate that can finish about 1,100 calls on the free
+tier. It is weaker than their `gpt-5.6-terra`, so the extraction-free "gold in snippets" metric is reported next
+to accuracy. The pilot checks how often the extractor misses gold that is present in the snippets. If that miss
+rate is above 15%, we switch to A before Phase 4, and decide that on the miss rate only, never on vendor ranking.
+
+## D1.3 Which judge defines the headline score
+
+| Option | Validity | Cost | Effort | Value | Total |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| A. Judge A (`gpt-oss-120b`) alone, fixed in advance; B and "both agree" as sensitivity analyses | 4 | 5 | 5 | 4 | 18 |
+| B. Correct only if both judges say correct | 4 | 5 | 4 | 3 | 16 |
+| C. Choose the judge with the best human agreement after Phase 5 | 3 | 5 | 4 | 3 | 15 |
+
+**Choice: A.** It mirrors their single-judge protocol and is fixed before any results exist. C would choose the
+judge after seeing the data.
