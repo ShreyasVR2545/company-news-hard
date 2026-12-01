@@ -15,7 +15,7 @@ CHECKED_ON = "2026-12-02"
 @dataclass(frozen=True)
 class Plan:
     n_public: int = 100          # Openbenchmarks public set (control)
-    n_hard: int = 60             # upper end of the 50-60 verified target
+    n_hard: int = 80             # verified-set cap, set by the power simulation (docs/POWER.md)
     n_pilot: int = 15
     pilot_vendors: tuple[str, ...] = ("tinyfish", "exa_lite")
     smoke_calls_per_vendor: int = 2
@@ -41,7 +41,8 @@ class Vendor:
 VENDORS: tuple[Vendor, ...] = (
     Vendor("tinyfish", "GET api.search.tinyfish.ai", "requests/day", 1, 1, 12_000,
            "Hobby plan, resets 00:00 UTC", 30, 641, "https://docs.tinyfish.ai/search-api/reference"),
-    Vendor("exa_lite", "POST /search type=lite, highlights", "USD", 0.004, 0.014, 20.0,
+    # Smoke call on 2026-12-02 billed costDollars.total = 0.004 with highlights on, so no extra content charge.
+    Vendor("exa_lite", "POST /search type=lite, highlights", "USD", 0.004, 0.004, 20.0,
            "$10/month Starter + $10 one-time onboarding bonus", 600, 1_572,
            "https://exa.ai/docs/reference/billing"),
     Vendor("tavily_advanced", "POST /search search_depth=advanced", "credits/month", 2, 2, 1_000,
@@ -66,12 +67,13 @@ class LlmLimit:
 
 
 LLM_LIMITS: tuple[LlmLimit, ...] = (
-    # Gemini publishes per-model free limits only inside AI Studio; read them once the key exists.
-    LlmLimit("extractor", "Gemini API free tier (model chosen at runtime)", None, None, None, None,
-             "https://aistudio.google.com/rate-limit"),
-    LlmLimit("judge A", "Groq free (openai/gpt-oss-120b, if listed at runtime)", 30, 1_000, 8_000, 200_000,
+    # Measured 2026-12-02 from the 429 quota error (GenerateRequestsPerMinutePerProjectPerModel-FreeTier = 15).
+    # The daily cap is only reported once hit; the pilot records it.
+    LlmLimit("extractor", "Gemini free gemini-3.5-flash-lite (RPM measured; RPD read at first daily 429)",
+             15, None, None, None, "scripts/probe_gemini.py"),
+    LlmLimit("judge A", "Groq free openai/gpt-oss-120b (user console, 2026-12-02)", 30, 1_000, 8_000, 200_000,
              "https://console.groq.com/docs/rate-limits"),
-    LlmLimit("judge B", "Groq free (qwen/qwen3.8-27b, if listed at runtime)", 30, 1_000, 8_000, 200_000,
+    LlmLimit("judge B", "Groq free qwen/qwen3.8-27b (user console, 2026-12-02)", 30, 1_000, 8_000, 200_000,
              "https://console.groq.com/docs/rate-limits"),
     LlmLimit("backup", "OpenRouter :free models", 20, 50, None, None,
              "https://openrouter.ai/docs/api/reference/limits"),

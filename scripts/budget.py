@@ -12,7 +12,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-from cnh import budget  # noqa: E402
+from cnh import budget
 
 
 def main() -> int:
@@ -38,7 +38,7 @@ def main() -> int:
     for row in budget.llm_rows(plan):
         limit = limits[row["role"]]
         days = budget.days_needed(row["calls"], row["tokens"], limit)
-        shown = "unknown until key exists" if days is None else f"{days:.1f}"
+        shown = "RPD unknown until the first daily 429" if days is None else f"{days:.1f}"
         caps = ", ".join(f"{name} {value:,}" for name, value in
                          (("RPM", limit.rpm), ("RPD", limit.rpd), ("TPM", limit.tpm), ("TPD", limit.tpd)) if value)
         print(f"| {row['role']} | {row['calls']:,} | {row['tokens']:,} | {limit.provider}"
