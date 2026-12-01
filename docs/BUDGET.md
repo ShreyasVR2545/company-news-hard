@@ -16,31 +16,33 @@ Limits were read from each provider's own docs on 2026-12-02. Regenerate the tab
 | `GROQ_API_KEY` | <https://console.groq.com/keys> | Per model: 30 RPM, 1K RPD, 8K TPM, 200K TPD (docs table) | The exact limits for your org are at <https://console.groq.com/settings/limits>. |
 | `OPENROUTER_API_KEY` (optional) | <https://openrouter.ai/keys> | `:free` models: 20/min, 50/day | Backup only. Do not buy credits. |
 
+Smoke test on 2026-12-02 (`scripts/smoke_keys.py`): all seven keys returned HTTP 200.
+
 Excluded: Brave (a card is now required even for the free credit) and Cerebras (the no-card tier ended).
 Mistral's free Experiment plan needs phone verification and opts inputs into training, so it is a
 last-resort backup judge only.
 
-## Planned usage (worst case, 60 hard + 100 public questions)
+## Planned usage (worst case, 80 hard + 100 public questions)
 
 | Vendor | Search calls | Usage (nominal / worst) | Free quota | Worst share | Min. at rate limit |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| tinyfish | 177 | 177 / 177 requests/day | 12000 | 1% | 6 |
-| exa_lite | 177 | 0.708 / 2.478 USD | 20 | 12% | 0 |
-| tavily_advanced | 162 | 324 / 324 credits/month | 1000 | 32% | 2 |
-| linkup_fast | 162 | 0.81 / 0.81 USD/month | 20 | 4% | 3 |
-| firecrawl | 162 | 324 / 324 credits/month | 1000 | 32% | 16 |
+| tinyfish | 197 | 197 / 197 requests/day | 12000 | 2% | 7 |
+| exa_lite | 197 | 0.788 / 0.788 USD | 20 | 4% | 0 |
+| tavily_advanced | 182 | 364 / 364 credits/month | 1000 | 36% | 2 |
+| linkup_fast | 182 | 0.91 / 0.91 USD/month | 20 | 5% | 3 |
+| firecrawl | 182 | 364 / 364 credits/month | 1000 | 36% | 18 |
 
 | Role | Calls (upper bound) | Tokens (est.) | Free limit | Days needed at limit |
 | --- | ---: | ---: | --- | ---: |
-| extractor | 1,005 | 2,686,845 | Gemini API free tier (model chosen at runtime) | unknown until key exists |
-| judge A | 1,005 | 753,750 | Groq `gpt-oss-120b`: RPM 30, RPD 1,000, TPM 8,000, TPD 200,000 | 3.8 |
-| judge B | 960 | 720,000 | Groq `qwen3.8-27b`: RPM 30, RPD 1,000, TPM 8,000, TPD 200,000 | 3.6 |
+| extractor | 1,125 | 3,015,645 | Gemini free gemini-3.5-flash-lite (RPM measured; RPD read at first daily 429): RPM 15 | RPD unknown until the first daily 429 |
+| judge A | 1,125 | 843,750 | Groq free openai/gpt-oss-120b (user console, 2026-12-02): RPM 30, RPD 1,000, TPM 8,000, TPD 200,000 | 4.2 |
+| judge B | 1,080 | 810,000 | Groq free qwen/qwen3.8-27b (user console, 2026-12-02): RPM 30, RPD 1,000, TPM 8,000, TPD 200,000 | 4.0 |
 
-The Exa worst case assumes highlights are billed as content ($1 per 1k pages) on top of the $4 per 1k base
-price. The judge numbers are upper bounds. Two things lower them, neither of which changes any verdict:
+Measured on 2026-12-02: Exa bills $0.004 per `lite` call with highlights; Linkup shows a $20 balance;
+`gemini-3.5-flash-lite` allows 15 requests per minute (its daily cap is recorded at the first daily 429). The judge numbers are upper bounds. Two things lower them, neither of which changes any verdict:
 empty answers are scored without a call (as in the harness), and identical (question, answer) pairs are
 judged once per judge and cached. The second matters on the public set, where most vendors give the same
-answer. The expected judge load is about half the upper bound, so about 2 days per judge, with A and B
+answer. The expected judge load is about half the upper bound, so about 2 to 2.5 days per judge, with A and B
 running in parallel on separate per-model quotas.
 
 ## Schedule
