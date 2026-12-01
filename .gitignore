@@ -1,0 +1,28 @@
+# secrets
+.env
+.env.*
+!.env.example
+
+# AI-workflow files (local only)
+CLAUDE.md
+BRIEF.md
+.claude/
+
+# private and bulky data
+cache/
+reference/
+data/hard/heldout.jsonl
+data/hard/candidates*.jsonl
+data/hard/drafts/
+results/hard/
+review/review_decisions*.json
+review/*.html
+
+# python
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.venv/
+*.egg-info/
