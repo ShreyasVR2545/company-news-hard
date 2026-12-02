@@ -22,7 +22,7 @@ def _flexible(answer: str) -> re.Pattern[str]:
     """Match an answer in text while ignoring case, spacing and punctuation between its tokens."""
     tokens = re.findall(r"[A-Za-z0-9]+(?:[.,][0-9]+)*", answer)
     currency = r"(?:US)?[$€£]?\s?" if answer.strip()[:1] in "$€£" or answer.startswith("US$") else ""
-    tail = re.search(r"[)\]\"'.]*$", answer.strip()).group(0)  # keep a closing bracket, e.g. "(TSS)"
+    tail = re.search(r"[)\]\"'.%]*$", answer.strip()).group(0)  # keep a closing bracket, e.g. "(TSS)"
     return re.compile(currency + r"[\W_]*".join(re.escape(t) for t in tokens) +
                       (f"(?:{re.escape(tail)})?" if tail else ""), re.IGNORECASE)
 

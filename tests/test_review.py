@@ -62,3 +62,8 @@ def test_apply_decisions():
     assert rejected == [("c", "ambiguous")] and undecided == []
     _, _, undecided = mod.apply(rows, {"a": {"decision": "reject", "reason": ""}})
     assert undecided == ["a", "b", "c"]
+
+
+def test_highlight_keeps_percent_sign():
+    out, found = highlight("Acme let go about 8% of its staff", ["about 8%"])
+    assert found and "<mark>about 8%</mark>" in out
