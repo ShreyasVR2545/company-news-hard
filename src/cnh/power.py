@@ -74,15 +74,15 @@ def matched_public_median(n: int, sims: int, sigma: float, rng: np.random.Genera
     return float(np.median(np.concatenate(counts)))
 
 
-def power_table(ns: tuple[int, ...], sigmas: tuple[float, ...], sims: int = 4000, seed: int = 7
-                ) -> list[dict[str, object]]:
+def power_table(ns: tuple[int, ...], sigmas: tuple[float, ...], sims: int = 4000, seed: int = 7,
+                scenarios: tuple[Scenario, ...] = HARD_SCENARIOS) -> list[dict[str, object]]:
     rng = np.random.default_rng(seed)
     rows = []
     for sigma in sigmas:
         public_full_holm, _ = separated_pairs(simulate(PUBLIC_SCENARIO, 100, sims, sigma, rng))
         for n in ns:
             pub_median = matched_public_median(n, sims // 4, sigma, rng)
-            for scenario in HARD_SCENARIOS:
+            for scenario in scenarios:
                 holm_count, raw_count = separated_pairs(simulate(scenario, n, sims, sigma, rng))
                 rows.append({
                     "sigma": sigma, "n": n, "scenario": scenario.name,

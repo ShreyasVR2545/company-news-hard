@@ -6,6 +6,7 @@ Usage: <python> scripts/power_sim.py [--sims 4000]
 from __future__ import annotations
 
 import argparse
+import json
 import sys
 from pathlib import Path
 
@@ -24,7 +25,19 @@ def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--sims", type=int, default=4000)
     args = parser.parse_args()
-    rows = power.power_table(NS, SIGMAS, sims=args.sims)
+    scenarios = power.HARD_SCENARIOS
+    measured = ROOT / "results/hard/repilot/summary.json"
+    note = "No re-pilot summary was found, so only the assumed spreads are simulated."
+    if measured.exists():
+        eps = json.loads(measured.read_text(encoding="utf-8"))["endpoints"]
+        acc = sorted((eps[k]["accuracy"] for k in eps if k != "model_only"), reverse=True)
+        clipped = tuple(min(max(a, 0.02), 0.98) for a in acc)  # 0% or 100% cannot be calibrated on the logit scale
+        name = "measured re-pilot (" + "/".join(f"{100 * a:.0f}" for a in acc) + ")"
+        scenarios = (power.Scenario(name, clipped), *scenarios)
+        note = (f"The first scenario is the spread measured in the re-pilot (amendment 4), accuracies clipped to "
+                f"2-98% for the logit model. The re-pilot had only {json.loads(measured.read_text())['n']} "
+                "questions, so the measured spread is itself uncertain.")
+    rows = power.power_table(NS, SIGMAS, sims=args.sims, scenarios=scenarios)
     lines = [
         "# H1 power simulation",
         "",
@@ -33,6 +46,7 @@ def main() -> int:
         "scale correlates the endpoints. `power_h1b` = P(hard-set Holm-separated pairs > median over",
         "size-matched random subsets of a simulated public set). The public set is simulated at Openbenchmarks'",
         "board accuracies for the same five endpoints (99.7, 99.7, 99.0, 94.0, 91.7%).",
+        note,
         "",
         ("| sigma | n | hard scenario | mean Holm pairs | mean raw pairs | public matched median | "
          "public n=100 mean | power H1b | P(>=2 pairs) | P(>=3 pairs) | P(>=5 pairs) |"),
