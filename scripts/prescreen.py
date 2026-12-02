@@ -13,7 +13,7 @@ from __future__ import annotations
 import argparse
 import json
 import sys
-from datetime import date, timedelta
+from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -25,7 +25,7 @@ from cnh.candidates import load, prescreen, set_report
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("path", type=Path)
-    parser.add_argument("--run-date", type=date.fromisoformat, default=date.today() + timedelta(days=7))
+    parser.add_argument("--run-date", type=date.fromisoformat, default=datetime.now(UTC).date() + timedelta(days=7))
     args = parser.parse_args()
     rows = load(args.path)
     results = {r["id"]: prescreen(r, args.run_date) for r in rows}

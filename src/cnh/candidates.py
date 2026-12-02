@@ -25,20 +25,20 @@ REQUIRED = ("id", "question", "gold_answer", "acceptable_variants", "category", 
             "text_fragment_url", "find_hint", "reasoning", "self_consistency", "confidence", "risk_flags")
 
 # Identifier patterns (frozen rule 4). Domains: a word, a dot, then a known TLD-like suffix, not part of a number.
-_URL = re.compile(r"https?://|www\.", re.I)
+_URL = re.compile(r"https?://|www\.", re.IGNORECASE)
 _DOMAIN = re.compile(r"\b[a-z0-9][a-z0-9-]*\.(?:com|ai|io|co|net|org|inc|app|dev|tech|xyz|so|me|us|uk|de|fr|"
-                     r"in|ca|au|jp|cn|sg|eu|se|nl|ch|es|it|health|bio|finance|systems|cloud|global)\b", re.I)
+                     r"in|ca|au|jp|cn|sg|eu|se|nl|ch|es|it|health|bio|finance|systems|cloud|global)\b", re.IGNORECASE)
 _EXCHANGE = re.compile(r"\b(?:NASDAQ|NYSE|AMEX|LSE|TSX|TSXV|ASX|NSE|BSE|HKEX|SIX|XETRA|OTC|EPA|ETR)\s*:|\bticker\b",
-                       re.I)
+                       re.IGNORECASE)
 _PAREN_CAPS = re.compile(r"\(\s*[A-Z]{1,5}(?:\.[A-Z]{1,2})?\s*\)")  # "(ACME)": a ticker or an abbreviation
 _ISIN = re.compile(r"\b[A-Z]{2}[A-Z0-9]{9}[0-9]\b")
 _LEI = re.compile(r"\b[A-Z0-9]{18}[0-9]{2}\b")
-_REGISTRY = re.compile(r"\b(?:CIK|CRN|company (?:no|number)|registration number|EIN)\b", re.I)
+_REGISTRY = re.compile(r"\b(?:CIK|CRN|company (?:no|number)|registration number|EIN)\b", re.IGNORECASE)
 
 # Exclusions that can be checked from text (FinSearch territory, rumours).
 _EXCLUDED = re.compile(r"\b(?:reportedly|rumou?r|in talks|sources say|earnings|revenue|EPS|per share|"
                        r"share price|stock price|market cap|IPO|buyback|repurchase|dividend|quarterly results|"
-                       r"fiscal)\b", re.I)
+                       r"fiscal)\b", re.IGNORECASE)
 
 
 def normalise(text: str) -> str:
@@ -112,7 +112,7 @@ def prescreen(row: dict[str, Any], run_date: date) -> list[str]:
         out.append(f"published {published} is less than {MIN_AGE_DAYS} days before the run date {run_date}")
     if "recency" in tags and published < run_date - timedelta(days=RECENCY_DAYS):
         out.append(f"recency tag but published more than 8 weeks before {run_date}")
-    if "implicit_time" in tags and not re.search(r"\b(?:latest|most recent|new|newly)\b", q, re.I):
+    if "implicit_time" in tags and not re.search(r"\b(?:latest|most recent|new|newly)\b", q, re.IGNORECASE):
         out.append("implicit_time tag but the question has no 'latest', 'most recent' or 'new'")
     words = len(row["evidence_quote"].split())
     if words > 30:
