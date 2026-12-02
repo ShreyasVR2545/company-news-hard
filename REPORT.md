@@ -153,8 +153,9 @@ Their public set has only 3 new-office and 2 headcount questions.
 
 ### Amendments
 
-All three were made on **2026-12-02**, after GATE 1 and before any pilot question was drafted or any vendor was
-run on a benchmark question. See D1.4–D1.6 in docs/DECISIONS.md.
+Amendments 1–3 were made on **2026-12-02**, after GATE 1 and before any pilot question was drafted or any vendor
+was run on a benchmark question. See D1.4–D1.6 in docs/DECISIONS.md. Amendment 4 was made the same day, after
+the first pilot (see Results) and before any re-pilot question was drafted. See D2.1.
 
 1. **No identifiers in questions.** New frozen rule 4: no domains, tickers, URLs or company identifiers; use
    descriptors instead. Reason: most of their questions name the company in plain words (91 of 100; the
@@ -168,3 +169,53 @@ run on a benchmark question. See D1.4–D1.6 in docs/DECISIONS.md.
    source page, next to the quote, with a red flag if it is before 2026-09-15 or within 7 days of the day the
    page is opened. Reason: search-summary dates were wrong once in Phase 1 (a June deal summarised as
    November).
+4. **Stricter, checkable hardness (option B), after the saturated first pilot.** Rules v2 apply to the re-pilot and
+   the full set; the first 15 pilot questions leave the set as a group and are reported as a standard-difficulty
+   reference. The pre-screen checks every item (`scripts/prescreen.py --rules v2`).
+   - **Window:** every question is 7–21 days old on the run day (event date and publication date). The
+     run must happen on a date when every question fits; the pre-screen prints that range.
+   - **Strict tag required:** every question carries a strict `precision` or strict `low_coverage` tag, plus at
+     least 2 tags in total.
+   - **Strict `precision`:** the answer is absent from the title and first two sentences of every source found
+     when drafting. The sources checked are stored with the item.
+   - **Strict `low_coverage`:** no newswire distribution, and at most 2 independent outlets found when drafting.
+   - **Strict `implicit_time`:** an older event of the same type is at least as widely covered, checked by a plain
+     search. The older event is stored with the item.
+   - **Re-pilot on all five endpoints** (TinyFish, Linkup `fast`, Exa `lite`, Tavily `advanced`, Firecrawl), 15 new
+     questions, plus extraction, Judge A and the no-search baseline. The spread between endpoints it shows
+     replaces the assumed spreads in the H1b power simulation. Whether H1b is confirmatory or exploratory is
+     decided from that power, and recorded before Phase 4.
+   - **What the score measures, stated up front:** with detail questions the main thing that separates endpoints
+     is expected to be **snippet style**, that is, whether an endpoint returns query-specific extracts or
+     highlights from the page body or generic page descriptions. For every endpoint we report how often the
+     detail appears in its snippets (gold in snippets), next to accuracy, and describe its snippet style.
+   - **Floor rule, symmetric:** if the best re-pilot score is below 40% the quotas are loosened (less
+     `low_coverage` and `precision`), never individual questions; above 90% they are tightened. 40–60% and 85–90%
+     go ahead with a recorded note, as before.
+   - **Quotas unchanged** (frozen rule 6): each tag on at least 25% of questions, `low_coverage` on at most 60%.
+   - **Reason:** in the first pilot the answer was in about 9 of 10 snippets for every tag, so the v1 tag
+     definitions did not make questions harder (Results).
+
+## Results
+
+### Pilot 1 (2026-12-02): headline-fact questions saturate
+
+15 human-verified questions under rules v1, run on TinyFish and Linkup `fast` in one window (06:51–06:52 UTC).
+Aggregate numbers are in [docs/PILOT.md](docs/PILOT.md); questions stay private.
+
+| Endpoint | Correct | Gold in snippets | Answer-bearing snippets per question (mean, of 10) |
+| --- | ---: | ---: | ---: |
+| Linkup `fast` | 15/15 | 15/15 | 9.7 |
+| TinyFish | 15/15 | 15/15 | 8.1 |
+| No search | 0/15 | n/a | n/a |
+
+- **Finding:** questions that name a company and ask for the headline fact of its latest news saturate even when
+  the company is small, private or non-US. The answer was in about 9 of 10 snippets for every hardness tag
+  (`low_coverage` 8.4, `precision` 9.0, `implicit_time` 9.3), because one search returns the press release and
+  its syndicated copies. On these questions an endpoint mostly needs to find the company, which both did.
+- **Reading:** exact 95% interval for 15/15 is 78–100%, so the pilot alone does not prove saturation, but the
+  snippet density is separate evidence that the questions were easy, not that the endpoints were lucky.
+- **Checks:** Judge A agreed with a literal string match on 45/45 answers; the extractor missed no answer that
+  was in the snippets (0/30); the no-search baseline answered none.
+- **Consequence:** the preregistered adjustment rule (best above 90%) was triggered, and amendment 4 replaced
+  the tag definitions.

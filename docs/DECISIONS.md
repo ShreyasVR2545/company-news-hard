@@ -128,3 +128,19 @@ keeps a real separation bar and is an intersection-union test, so no extra multi
 **Choice: A (reviewer decision).** The reviewer checks the date against the page text, not against the
 drafter's reading of it; a summarised date was wrong once in Phase 1. The window flag is computed when the page
 is opened, so it stays correct if review happens days after drafting.
+
+## D2.1 How to adjust the design after the saturated pilot (GATE 2, 2026-12-02)
+
+Pilot 1: both endpoints 15/15, gold in about 9 of 10 snippets for every tag (REPORT.md, Results).
+
+| Option | Validity | Cost | Effort | Value | Total |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| A. Only rebalance tag quotas (more `low_coverage`, `precision`), the preregistered rule | 2 | 5 | 5 | 2 | 14 |
+| B. **Stricter, checkable tag definitions at drafting + a re-pilot of 15 new questions** | 4 | 5 | 3 | 5 | 17 |
+| C. Change the search protocol (for example fewer than 10 results) | 2 | 5 | 4 | 1 | 12 |
+
+**Choice: B (reviewer decision, with four changes).** A cannot work because the targeted tags were as easy as the
+rest; C breaks comparability with Openbenchmarks. The reviewer added: re-pilot on all five endpoints so the
+H1b power uses a measured spread; report gold-in-snippets per endpoint and name snippet style as the construct;
+a Phase 3 timeline that keeps every question inside the 7–21 day window on run day; and the symmetric floor rule.
+Recorded as amendment 4 in REPORT.md.
