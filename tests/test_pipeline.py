@@ -68,3 +68,19 @@ def test_more_parsers():
     assert _firecrawl_parse(fc)[0].snippet == "d"
     assert _firecrawl_parse({"data": [{"link": "https://l.example", "snippet": "s"}]})[0].url == "https://l.example"
     assert set(ENDPOINTS) == {"tinyfish", "linkup_fast", "exa_lite", "tavily_advanced", "firecrawl"}
+
+
+def test_cohen_kappa_and_judge_page_selection():
+    from cnh.judge_page import select, suggestion
+    from cnh.stats import cohen_kappa
+    assert cohen_kappa([True, False, True, False], [True, False, True, False]) == 1.0
+    assert abs(cohen_kappa([True, True, False, False], [True, False, True, False])) < 1e-9
+
+    def rec(i, a, b, answer="Anna Lund"):
+        return {"id": f"x{i}", "endpoint": "e", "answer": answer, "gold": "Anna Lund", "accepted": [],
+                "judge_A": {"correct": a, "called": True}, "judge_B": {"correct": b, "called": True}}
+    recs = [rec(0, True, False)] + [rec(i, True, True) for i in range(1, 30)] + [rec(30 + i, False, False) for i in range(5)]
+    chosen = select(recs, total=10)
+    assert len(chosen) == 10 and chosen[0]["disagree"] and sum(c["disagree"] for c in chosen) == 1
+    assert suggestion(rec(0, True, True))["verdict"] == "correct"
+    assert suggestion(rec(0, True, True, answer="Anna Lunde"))["verdict"] == "incorrect"
