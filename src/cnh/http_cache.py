@@ -34,6 +34,10 @@ def cache_path(namespace: str, key: str) -> Path:
     return CACHE_DIR / namespace / f"{key}.json"
 
 
+def is_cached(namespace: str, method: str, url: str, params: Any = None, body: Any = None) -> bool:
+    return cache_path(namespace, cache_key(namespace, method, url, params, body)).exists()
+
+
 def request(namespace: str, method: str, url: str, *, headers: dict[str, str], params: Any = None,
             body: Any = None, timeout: int = 60, use_cache: bool = True, cache_errors: bool = False
             ) -> dict[str, Any]:
