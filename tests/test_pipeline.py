@@ -1,7 +1,16 @@
 from cnh.judge import ACCURACY_PROMPT, judge
 from cnh.llm import _daily, parse_json
 from cnh.scoring import canonical, contains_answer, gold_in_snippets
-from cnh.search import Hit, _linkup_parse, _tinyfish_parse, dedupe
+from cnh.search import (
+    ENDPOINTS,
+    Hit,
+    _exa_parse,
+    _firecrawl_parse,
+    _linkup_parse,
+    _tavily_parse,
+    _tinyfish_parse,
+    dedupe,
+)
 
 
 def test_canonical_number_forms():
@@ -48,3 +57,14 @@ def test_llm_helpers():
     assert parse_json('```json\n{"answer": "x"}\n```') == {"answer": "x"}
     assert _daily({"response": {"error": {"details": [{"violations": [{"quotaId": "GenerateRequestsPerDayPerProject"}]}]}}})
     assert not _daily({"response": {"error": {"message": "Rate limit reached ... requests per minute (RPM)"}}})
+
+
+def test_more_parsers():
+    exa = _exa_parse({"results": [{"url": "https://e.example", "title": "T", "highlights": ["a", "b"]},
+                                  {"url": "https://f.example", "title": "U", "text": "full text"}]})
+    assert [h.snippet for h in exa] == ["a b", "full text"]
+    assert _tavily_parse({"results": [{"url": "https://t.example", "title": "T", "content": "c"}]})[0].snippet == "c"
+    fc = {"data": {"web": [{"url": "https://w.example", "title": "W", "description": "d"}]}}
+    assert _firecrawl_parse(fc)[0].snippet == "d"
+    assert _firecrawl_parse({"data": [{"link": "https://l.example", "snippet": "s"}]})[0].url == "https://l.example"
+    assert set(ENDPOINTS) == {"tinyfish", "linkup_fast", "exa_lite", "tavily_advanced", "firecrawl"}
