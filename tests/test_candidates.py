@@ -95,3 +95,42 @@ def test_set_report_quota():
     lines = set_report([row(), row(hardness_tags=["low_coverage", "precision"])])
     assert any("implicit_time" in line and "ok" in line for line in lines)
     assert any("recency" in line and "OUT OF QUOTA" in line for line in lines)
+
+
+def v2_row(**over):
+    base = row(event_date="2026-11-20", published_date="2026-11-20",
+               hardness_tags=["low_coverage", "recency"],
+               tag_notes={"low_coverage": "one trade outlet", "recency": "7-21 days"},
+               strict={"low_coverage": {"wire_distribution": False, "independent_outlets": ["trade.example"]}})
+    base.update(over)
+    return base
+
+
+def test_v2_clean_row_passes_and_v1_ignores_strict():
+    assert prescreen(v2_row(), RUN, "v2") == []
+    assert prescreen(v2_row(strict={}), RUN) == []
+
+
+def test_v2_window_is_7_to_21_days():
+    assert any("outside the 7-21 day window" in p for p in prescreen(v2_row(event_date="2026-11-10"), RUN, "v2"))
+    assert any("outside the 7-21 day window" in p for p in prescreen(v2_row(published_date="2026-12-05"), RUN, "v2"))
+
+
+def test_v2_needs_strict_tag_and_evidence():
+    no_strict = v2_row(hardness_tags=["disambiguation", "recency"], tag_notes={"disambiguation": "x", "recency": "x"})
+    assert any("strict precision or strict low_coverage" in p for p in prescreen(no_strict, RUN, "v2"))
+    wide = v2_row(strict={"low_coverage": {"wire_distribution": False, "independent_outlets": ["a", "b", "c"]}})
+    assert any("3 independent outlets" in p for p in prescreen(wide, RUN, "v2"))
+    wire = v2_row(strict={"low_coverage": {"wire_distribution": True, "independent_outlets": ["a"]}})
+    assert any("wire_distribution" in p for p in prescreen(wire, RUN, "v2"))
+    lead = v2_row(hardness_tags=["precision", "recency"], tag_notes={"precision": "x", "recency": "x"},
+                  strict={"precision": {"sources_checked": [
+                      {"url": "https://a.example", "answer_in_title_or_first_two_sentences": True}]}})
+    assert any("first two sentences" in p for p in prescreen(lead, RUN, "v2"))
+
+
+def test_run_window():
+    from cnh.candidates import run_window
+    first, last = run_window([v2_row(event_date="2026-11-16", published_date="2026-11-16"),
+                              v2_row(event_date="2026-11-26", published_date="2026-11-26")])
+    assert (str(first), str(last)) == ("2026-12-03", "2026-12-07")

@@ -14,7 +14,13 @@ from typing import Any
 
 WINDOW_START = date(2026, 9, 15)
 MIN_AGE_DAYS = 7
-RECENCY_DAYS = 56  # 8 weeks
+RECENCY_DAYS = 56  # 8 weeks (rules v1)
+
+# Rules v2 = amendment B (2026-12-02, after the saturated pilot): every question is 7-21 days old at the run,
+# needs a strict `precision` or strict `low_coverage` tag, and each strict tag carries its drafting-time evidence.
+MAX_AGE_DAYS_V2 = 21
+MAX_INDEPENDENT_OUTLETS = 2
+RULES = ("v1", "v2")
 
 CATEGORIES = ("hires", "financing", "products", "acquirers", "offices", "cuts")
 TAGS = ("low_coverage", "disambiguation", "precision", "recency", "implicit_time")
@@ -77,7 +83,55 @@ def answers(row: dict[str, Any]) -> list[str]:
     return [row["gold_answer"], *row.get("acceptable_variants", [])]
 
 
-def prescreen(row: dict[str, Any], run_date: date) -> list[str]:
+def strict_problems(row: dict[str, Any], run_date: date) -> list[str]:
+    """Rules v2 checks: the 7-21 day window, a strict precision or low_coverage tag, and recorded evidence.
+
+    The evidence is what the drafter found when drafting (never vendor output):
+    - precision: sources_checked = [{url, answer_in_title_or_first_two_sentences: false}, ...]
+    - low_coverage: wire_distribution = false, independent_outlets = [<= 2 outlets]
+    - implicit_time: older_event (text) and older_event_at_least_as_covered = true
+    """
+    out: list[str] = []
+    tags = row.get("hardness_tags", [])
+    strict = row.get("strict") or {}
+    lo, hi = run_date - timedelta(days=MAX_AGE_DAYS_V2), run_date - timedelta(days=MIN_AGE_DAYS)
+    for key in ("event_date", "published_date"):
+        d = date.fromisoformat(row[key])
+        if not lo <= d <= hi:
+            out.append(f"{key} {d} is outside the 7-21 day window for run date {run_date} ({lo} to {hi})")
+    if "recency" not in tags:
+        out.append("rules v2: every question is 7-21 days old, so it must carry the recency tag")
+    if not {"precision", "low_coverage"} & set(tags):
+        out.append("rules v2: needs a strict precision or strict low_coverage tag")
+    if "precision" in tags:
+        checked = (strict.get("precision") or {}).get("sources_checked") or []
+        if not checked:
+            out.append("precision tag without sources_checked evidence")
+        elif bad := [s.get("url", "?") for s in checked if s.get("answer_in_title_or_first_two_sentences") is not False]:
+            out.append(f"precision: answer is in the title or first two sentences of {bad}")
+    if "low_coverage" in tags:
+        cov = strict.get("low_coverage") or {}
+        if cov.get("wire_distribution") is not False:
+            out.append("low_coverage needs wire_distribution = false")
+        outlets = cov.get("independent_outlets")
+        if not isinstance(outlets, list) or not outlets:
+            out.append("low_coverage without an independent_outlets list")
+        elif len(outlets) > MAX_INDEPENDENT_OUTLETS:
+            out.append(f"low_coverage but {len(outlets)} independent outlets (max {MAX_INDEPENDENT_OUTLETS})")
+    if "implicit_time" in tags:
+        it = strict.get("implicit_time") or {}
+        if not it.get("older_event") or it.get("older_event_at_least_as_covered") is not True:
+            out.append("implicit_time needs an older_event at least as widely covered")
+    return out
+
+
+def run_window(rows: list[dict[str, Any]]) -> tuple[date, date]:
+    """Rules v2: the run dates (inclusive) on which every row is 7-21 days old. Empty if first > last."""
+    dates = [date.fromisoformat(r[k]) for r in rows for k in ("event_date", "published_date")]
+    return max(dates) + timedelta(days=MIN_AGE_DAYS), min(dates) + timedelta(days=MAX_AGE_DAYS_V2)
+
+
+def prescreen(row: dict[str, Any], run_date: date, rules: str = "v1") -> list[str]:
     """Problems with one candidate under the frozen rules. Empty list = passes the pre-screen."""
     missing = [k for k in REQUIRED if k not in row or row[k] in (None, "")]
     if missing:
@@ -125,6 +179,8 @@ def prescreen(row: dict[str, Any], run_date: date) -> list[str]:
         out.append("text_fragment_url is not the primary URL plus #:~:text=")
     if not row.get("source_url_secondary") and "single_source" not in row["risk_flags"]:
         out.append("no secondary source and no single_source flag")
+    if rules == "v2":
+        out += strict_problems(row, run_date)
     return out
 
 
