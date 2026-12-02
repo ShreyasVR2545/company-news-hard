@@ -49,7 +49,7 @@ def accuracy(p1: dict, rp: dict) -> None:
     ax.grid(axis="y", alpha=0.3)
     ax.spines[["top", "right"]].set_visible(False)
     ax.legend(frameon=False, loc="lower left", fontsize=9)
-    ax.set_title("Headline-fact questions saturate; detail questions spread endpoints out", fontsize=11)
+    ax.set_title("Both pilots sit at the ceiling; only Firecrawl drops below it", fontsize=11)
     fig.tight_layout()
     fig.savefig(FIG / "fig_accuracy.png", dpi=160)
     plt.close(fig)
@@ -64,13 +64,14 @@ def snippets(rp: dict) -> None:
     x = range(len(names))
     ax.bar([i - 0.2 for i in x], g, 0.4, color=ORANGE, label="Answer appears in the 10 snippets")
     ax.bar([i + 0.2 for i in x], a, 0.4, color=BLUE, label="Extracted answer judged correct (Judge A)")
-    ax.set_xticks(list(x), [f"{LABEL[k]}\n{rp['endpoints'][k]['snippet_style'].split(' (')[0]}" for k in names],
-                  fontsize=8)
+    short = {"tinyfish": "search snippet", "linkup_fast": "page extract", "exa_lite": "query highlights",
+             "tavily_advanced": "content extract", "firecrawl": "page description"}
+    ax.set_xticks(list(x), [f"{LABEL[k]}\n({short[k]})" for k in names], fontsize=9)
     ax.set_ylabel(f"% of {n} re-pilot questions")
-    ax.set_ylim(0, 105)
+    ax.set_ylim(0, 100)
     ax.grid(axis="y", alpha=0.3)
     ax.spines[["top", "right"]].set_visible(False)
-    ax.legend(frameon=False, fontsize=9, loc="upper right")
+    ax.legend(frameon=False, fontsize=9, loc="upper center", bbox_to_anchor=(0.5, -0.18), ncol=2)
     ax.set_title("Re-pilot: whether the detail reaches the snippets, by snippet style", fontsize=11)
     fig.tight_layout()
     fig.savefig(FIG / "fig_snippets.png", dpi=160)
@@ -84,7 +85,7 @@ def judges(path: Path) -> None:
     k = json.loads(path.read_text(encoding="utf-8"))
     raters = k["raters"]
     m = k["kappa"]
-    fig, ax = plt.subplots(figsize=(4.6, 4))
+    fig, ax = plt.subplots(figsize=(4.8, 4.4))
     ax.imshow(m, vmin=0, vmax=1, cmap="Blues")
     for i in range(len(raters)):
         for j in range(len(raters)):
@@ -93,6 +94,9 @@ def judges(path: Path) -> None:
     ax.set_xticks(range(len(raters)), raters)
     ax.set_yticks(range(len(raters)), raters)
     ax.set_title("Judge agreement (Cohen's kappa)", fontsize=11)
+    ab = k["ab_all_items"]
+    fig.text(0.5, 0.01, f"Human labels on {k['n'][0][0]} sampled items; A vs B on all {ab['n']} items: "
+             f"{ab['agree']}/{ab['n']} agree", ha="center", fontsize=8)
     fig.tight_layout()
     fig.savefig(FIG / "fig_judges.png", dpi=160)
     plt.close(fig)
