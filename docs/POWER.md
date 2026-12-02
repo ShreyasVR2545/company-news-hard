@@ -38,3 +38,17 @@ board accuracies for the same five endpoints (99.7, 99.7, 99.0, 94.0, 91.7%).
 | 2.0 | 80 | wide (78/68/60/50/42) | 4.88 | 6.35 | 0 | 1.37 | 1.00 | 1.00 | 0.96 | 0.62 |
 | 2.0 | 80 | moderate (78/72/66/60/54) | 2.53 | 4.37 | 0 | 1.37 | 0.91 | 0.74 | 0.47 | 0.10 |
 | 2.0 | 80 | narrow (78/75/72/69/66) | 0.41 | 1.57 | 0 | 1.37 | 0.27 | 0.10 | 0.03 | 0.00 |
+
+## H1a saturation power
+
+P(the best endpoint's 95% percentile-bootstrap upper bound < 95%), computed exactly over the binomial
+(`power.saturation_power`), for the best endpoint's true hard-set accuracy.
+
+| best true accuracy | n=15 | n=40 | n=60 | n=80 |
+| ---: | ---: | ---: | ---: | ---: |
+| 70% | 0.70 | 0.98 | 1.00 | 1.00 |
+| 78% | 0.43 | 0.81 | 0.93 | 0.99 |
+| 85% | 0.18 | 0.39 | 0.56 | 0.78 |
+| 88% | 0.10 | 0.20 | 0.29 | 0.50 |
+| 90% | 0.06 | 0.10 | 0.14 | 0.28 |
+| 92% | 0.03 | 0.04 | 0.05 | 0.11 |

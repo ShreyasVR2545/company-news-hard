@@ -95,3 +95,16 @@ def power_table(ns: tuple[int, ...], sigmas: tuple[float, ...], sims: int = 4000
                     "p_at_least_5": float((holm_count >= 5).mean()),
                 })
     return rows
+
+
+def saturation_power(p_best: float, n: int, level: float = 0.95, bound: float = 0.95) -> float:
+    """P(the best endpoint's percentile-bootstrap upper bound is below `bound`) for true accuracy p_best.
+
+    For a 0/1 vector with k successes, the bootstrap distribution of the mean is Binomial(n, k/n)/n, so the
+    upper bound is its (1+level)/2 quantile. This sums exactly over k instead of simulating.
+    """
+    from scipy.stats import binom
+
+    k = np.arange(n + 1)
+    upper = binom.ppf((1 + level) / 2, n, k / n) / n
+    return float(binom.pmf(k, n, p_best)[upper < bound].sum())

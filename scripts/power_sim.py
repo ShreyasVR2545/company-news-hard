@@ -16,6 +16,8 @@ from cnh import power
 
 NS = (40, 50, 60, 70, 80)
 SIGMAS = (1.0, 2.0)
+SAT_NS = (15, 40, 60, 80)
+SAT_PS = (0.70, 0.78, 0.85, 0.88, 0.90, 0.92)
 
 
 def main() -> int:
@@ -40,6 +42,18 @@ def main() -> int:
         lines.append(f"| {r['sigma']:.1f} | {r['n']} | {r['scenario']} | {r['mean_holm_pairs']:.2f} | "
                      f"{r['mean_raw_pairs']:.2f} | {r['public_matched_median']:.0f} | {r['public_full_mean']:.2f} | "
                      f"{r['power_h1b']:.2f} | {r['p_at_least_2']:.2f} | {r['p_at_least_3']:.2f} | {r['p_at_least_5']:.2f} |")
+    lines += [
+        "",
+        "## H1a saturation power",
+        "",
+        "P(the best endpoint's 95% percentile-bootstrap upper bound < 95%), computed exactly over the binomial",
+        "(`power.saturation_power`), for the best endpoint's true hard-set accuracy.",
+        "",
+        "| best true accuracy | " + " | ".join(f"n={n}" for n in SAT_NS) + " |",
+        "| ---: | " + " | ".join("---:" for _ in SAT_NS) + " |",
+    ]
+    for p in SAT_PS:
+        lines.append(f"| {p:.0%} | " + " | ".join(f"{power.saturation_power(p, n):.2f}" for n in SAT_NS) + " |")
     out = ROOT / "docs" / "POWER.md"
     out.write_text("\n".join(lines) + "\n", encoding="utf-8")
     print("\n".join(lines))
