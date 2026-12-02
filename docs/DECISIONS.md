@@ -144,3 +144,20 @@ rest; C breaks comparability with Openbenchmarks. The reviewer added: re-pilot o
 H1b power uses a measured spread; report gold-in-snippets per endpoint and name snippet style as the construct;
 a Phase 3 timeline that keeps every question inside the 7–21 day window on run day; and the symmetric floor rule.
 Recorded as amendment 4 in REPORT.md.
+
+## D2.2 Publish as a pilot study (2026-12-02, before the re-pilot run)
+
+Reviewer decision, driven by a submission deadline of 2026-12-02/03: publish the two pilots as a pilot study
+instead of waiting for the 2026-12-22 full run.
+
+| Option | Validity | Cost | Effort | Value | Total |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| A. **Pilot study now; full study written up as a proposal** | 3 | 5 | 5 | 4 | 17 |
+| B. Wait for the full run on 2026-12-22 | 5 | 5 | 2 | 2 | 14 |
+| C. Rush a larger set now, outside the 7–21 day rules | 1 | 5 | 1 | 2 | 9 |
+
+**Choice: A.** H1 becomes exploratory with the sample size stated. The re-pilot quota breach (`low_coverage` 12/15,
+`implicit_time` 2/15) is accepted, with a descriptive split of 3 well-covered and 12 lightly covered questions,
+decided before results. The run is on 2026-12-02 and excludes the one question under 7 days old. Pilot questions are
+published with answers. Recorded as amendment 5 in REPORT.md.
+

@@ -155,7 +155,8 @@ Their public set has only 3 new-office and 2 headcount questions.
 
 Amendments 1–3 were made on **2026-12-02**, after GATE 1 and before any pilot question was drafted or any vendor
 was run on a benchmark question. See D1.4–D1.6 in docs/DECISIONS.md. Amendment 4 was made the same day, after
-the first pilot (see Results) and before any re-pilot question was drafted. See D2.1.
+the first pilot (see Results) and before any re-pilot question was drafted. See D2.1. Amendment 5 was made the
+same day, after the re-pilot questions were drafted and before any vendor was run on them. See D2.2.
 
 1. **No identifiers in questions.** New frozen rule 4: no domains, tickers, URLs or company identifiers; use
    descriptors instead. Reason: most of their questions name the company in plain words (91 of 100; the
@@ -195,6 +196,21 @@ the first pilot (see Results) and before any re-pilot question was drafted. See 
    - **Quotas unchanged** (frozen rule 6): each tag on at least 25% of questions, `low_coverage` on at most 60%.
    - **Reason:** in the first pilot the answer was in about 9 of 10 snippets for every tag, so the v1 tag
      definitions did not make questions harder (Results).
+5. **Published as a pilot study; the full run becomes a proposal.** The project is written up on 2026-12-02/03
+   with the two pilots as its results. The 80-question held-out set and the run planned for 2026-12-22 are not
+   carried out; they are described under "Proposed full study". Consequences, fixed before the re-pilot run:
+   - **H1 is exploratory.** With about 14 questions no pairwise test has useful power, so H1a and H1b are
+     reported descriptively with exact or bootstrap intervals and the sample size stated. H2 (judge agreement)
+     is reported on the re-pilot items. H3 is not attempted.
+   - **Quota breach accepted for the re-pilot.** The drafted set has `low_coverage` on 12 of 15 questions (cap
+     60%) and `implicit_time` on 2 of 15 (minimum 25%). It runs as drafted. Results are also reported split into
+     the 3 well-covered questions (strict `precision`, not `low_coverage`) and the 12 lightly covered ones, as a
+     descriptive breakdown only, decided before any result was seen.
+   - **Run on 2026-12-02**, one day before the window in amendment 4 opens. One question is 6 days old that day
+     and is excluded for age (not dropped for quality); the other 14 are 7–21 days old.
+   - **Pilot questions are published with answers.** They are pilot items, not held-out items, and no held-out set
+     exists. The two judges run on every item; the human judge review covers all A/B disagreements plus a small
+     sample of agreements (about 15–20 items, instead of about 30).
 
 ## Results
 
