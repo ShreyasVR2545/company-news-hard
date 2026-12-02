@@ -128,7 +128,7 @@ stale-index "latest" traps and snippet-efficiency metrics.
 ```bibtex
 @misc{company_news_hard_2026,
   title  = {Company News Hard: a pilot study of saturation in snippet-only company-news search},
-  author = {ShreyasVR2545},
+  author = {Shreyas Venkata Ramanan},
   year   = {2026},
   url    = {https://github.com/ShreyasVR2545/company-news-hard}
 }
