@@ -47,14 +47,35 @@ running in parallel on separate per-model quotas.
 
 ## Schedule
 
-1. **Key day.** One smoke call per key (cached). List models from the Gemini, Groq and OpenRouter `/models`
-   endpoints, and read the Gemini free limits in AI Studio.
-2. **Pilot day.** 15 questions on TinyFish and Linkup `fast` (30 searches), 30 extractions + 15 no-search answers,
-   Judge A on 45 items. This fits in one day.
-3. **Run day A.** All five vendors on all 160 questions inside one window of about 30 minutes (Firecrawl at
-   10/min is the slowest). Extraction and judging start the same day.
-4. **Days A+1 to A+3.** Extraction and judging finish on the free daily quotas. Every script caches each
-   response, stops cleanly on a daily-quota 429, and resumes the next day. Vendors are not called again.
+1. **Key day (done, 2026-12-02).** One smoke call per key (cached); model lists confirmed.
+2. **Pilot 1 (done, 2026-12-02).** 15 questions on TinyFish and Linkup `fast` (30 searches), 30 extractions + 15
+   no-search answers, Judge A on 44 calls. Result: saturated (REPORT.md, Results).
+3. **Re-pilot (amendment 4).** 15 new questions on all five endpoints: 75 searches (TinyFish 15, Linkup 15 at
+   about $0.075, Exa 15 at about $0.06, Tavily `advanced` 30 credits, Firecrawl 30 credits), 75 extractions + 15
+   no-search answers, Judge A on at most 90 items. Under 4% of any monthly quota. Valid run dates for the drafted
+   set: **2026-12-03 to 2026-12-07** (every question 7–21 days old).
+4. **Phase 3 timeline (only if the re-pilot lands in range).** The 7–21 day rule means every question must come
+   from one 14-day news window that ends 7 days before the run day R. Proposed R = **Tuesday 2026-12-22**, so the
+   event window is **2026-12-01 to 2026-12-15**. A later R runs into the holiday news drought and the January
+   quota reset.
 
-All vendor monthly quotas reset on or after 1 January. The plan uses at most a third of any quota, so a
-rerun would still fit in December.
+   | When | Step |
+   | --- | --- |
+   | Dec 8 (R−14) to Dec 11 | Draft batch 1 (about 35 candidates, events Dec 1–8) |
+   | by Dec 12 | Reviewer: batch 1 (about 25 min) |
+   | Dec 12 to Dec 15 | Draft batch 2 (about 35, events Dec 5–12) |
+   | by Dec 16 | Reviewer: batch 2 |
+   | Dec 16 to Dec 18 | Draft batch 3 (about 25, events Dec 9–15) |
+   | by Dec 19 | Reviewer: batch 3; apply decisions; stratified public/held-out split |
+   | Dec 20 to Dec 21 (R−2 to R−1) | Re-check every `implicit_time` question for a newer event; changes go to the reviewer |
+   | Dec 22 (R) | All five endpoints on the hard set and the 100 public questions in one window |
+   | Dec 22 to Dec 25 | Extraction and both judges on the free daily quotas (vendors not called again) |
+
+   Every question is then 7–21 days old on Dec 22 (events Dec 1–15). Drafting is the bottleneck: in this session
+   about 45% of researched candidates survived verification, so about 95 candidates means about 200 researched.
+   If the re-pilot needs another adjustment, R moves to about 2027-01-26 (events 2027-01-05 to 2027-01-19).
+5. **Run day R onwards.** Every script caches each response, stops cleanly on a daily-quota 429 and resumes the
+   next day. Vendors are not called again.
+
+All vendor monthly quotas reset on or after 1 January. Pilot 1, the re-pilot and the full run together use well
+under half of any December quota.

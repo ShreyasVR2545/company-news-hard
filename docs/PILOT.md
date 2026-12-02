@@ -40,5 +40,5 @@ Answer-bearing snippets per hardness tag (both vendors pooled, 30 cells):
 The best vendor scored above 90%, so the preregistered adjustment rule is triggered. No tag lowered snippet density
 in a useful way: even `low_coverage` and `precision` questions had the answer in about 8 to 9 of 10 snippets. A
 question that names the company and asks for the headline fact of its main recent news returns the press release
-and its syndicated copies, whatever the tag. The adjustment is proposed at GATE 2 and is recorded here once the
-reviewer decides.
+and its syndicated copies, whatever the tag. The reviewer chose option B with changes (D2.1, REPORT.md amendment 4):
+stricter, checkable tags and a re-pilot of 15 new questions on all five endpoints.
