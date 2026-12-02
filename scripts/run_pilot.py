@@ -4,6 +4,7 @@ Every call is cached, so a rerun costs nothing and resumes after a quota stop. O
 (git-ignored: they contain gold answers).
 
 Usage: <python> scripts/run_pilot.py [data/hard/verified_pilot.jsonl] [--run-date YYYY-MM-DD]
+       [--endpoints tinyfish,linkup_fast,exa_lite,tavily_advanced,firecrawl] [--rules v2] [--out-name repilot]
 """
 
 from __future__ import annotations
@@ -22,20 +23,22 @@ import numpy as np
 from dotenv import load_dotenv
 
 from cnh import extract as ex
-from cnh.candidates import MIN_AGE_DAYS, answers, load
+from cnh.candidates import MAX_AGE_DAYS_V2, MIN_AGE_DAYS, answers, load
 from cnh.judge import JUDGES, judge
 from cnh.llm import GEMINI, GROQ, QuotaExhausted, list_models
 from cnh.scoring import gold_in_snippets
 from cnh.search import ENDPOINTS, search
-from cnh.stats import bootstrap_ci, mcnemar_exact
+from cnh.stats import bootstrap_ci, pairwise
 
-VENDORS = ["tinyfish", "linkup_fast"]
-OUT = ROOT / "results" / "hard" / "pilot"
+DEFAULT_ENDPOINTS = "tinyfish,linkup_fast"
+RESULTS = ROOT / "results" / "hard"
 
 
-def too_new(row: dict, run_date: date) -> bool:
-    cutoff = run_date - timedelta(days=MIN_AGE_DAYS)
-    return any(date.fromisoformat(row[k]) > cutoff for k in ("event_date", "published_date"))
+def out_of_window(row: dict, run_date: date, rules: str) -> bool:
+    """v1: younger than 7 days. v2: outside 7-21 days. Checked on event and publication date."""
+    lo = run_date - timedelta(days=MAX_AGE_DAYS_V2) if rules == "v2" else date.min
+    hi = run_date - timedelta(days=MIN_AGE_DAYS)
+    return any(not lo <= date.fromisoformat(row[k]) <= hi for k in ("event_date", "published_date"))
 
 
 def confirm_models() -> None:
@@ -51,19 +54,26 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("path", nargs="?", default=str(ROOT / "data/hard/verified_pilot.jsonl"))
     ap.add_argument("--run-date", type=date.fromisoformat, default=datetime.now(UTC).date())
+    ap.add_argument("--endpoints", default=DEFAULT_ENDPOINTS)
+    ap.add_argument("--rules", choices=["v1", "v2"], default="v1")
+    ap.add_argument("--out-name", default="pilot")
     args = ap.parse_args()
+    vendors = args.endpoints.split(",")
+    if bad := [v for v in vendors if v not in ENDPOINTS]:
+        raise SystemExit(f"unknown endpoints {bad}")
+    out_dir = RESULTS / args.out_name
 
     rows = load(Path(args.path))
-    excluded = [r["id"] for r in rows if too_new(r, args.run_date)]
+    excluded = [r["id"] for r in rows if out_of_window(r, args.run_date, args.rules)]
     rows = [r for r in rows if r["id"] not in excluded]
-    print(f"run date {args.run_date}: {len(rows)} questions; excluded as < {MIN_AGE_DAYS} days old: {excluded or 'none'}")
+    print(f"run date {args.run_date}: {len(rows)} questions; excluded as outside the age window ({args.rules}): {excluded or 'none'}")
     confirm_models()
 
-    # 1. Search: both vendors back to back, so they share one time window.
+    # 1. Search: all endpoints back to back, so they share one time window.
     hits: dict[tuple[str, str], list] = {}
     meta: dict[tuple[str, str], dict] = {}
     window = [datetime.now(UTC).isoformat()]
-    for v in VENDORS:
+    for v in vendors:
         for r in rows:
             h, env = search(ENDPOINTS[v], r["question"])
             hits[(r["id"], v)] = h
@@ -73,14 +83,14 @@ def main() -> int:
                 print(f"  SEARCH FAIL {v} {r['id']}: HTTP {env.get('status')} {str(env.get('response'))[:200]}")
     window.append(datetime.now(UTC).isoformat())
     print("search done; per-vendor hit counts:",
-          {v: [len(hits[(r['id'], v)]) for r in rows] for v in VENDORS})
+          {v: [len(hits[(r['id'], v)]) for r in rows] for v in vendors})
 
     # 2-4. Extract, baseline, judge. A daily-quota stop keeps everything cached so far.
     records = []
     try:
         for r in rows:
             forms = answers(r)
-            for v in [*VENDORS, "model_only"]:
+            for v in [*vendors, "model_only"]:
                 if v == "model_only":
                     h, e = [], ex.model_only(r["question"])
                 else:
@@ -101,24 +111,26 @@ def main() -> int:
         print(f"STOPPED: {exc}")
         return 2
 
-    OUT.mkdir(parents=True, exist_ok=True)
-    with (OUT / "outcomes.jsonl").open("w", encoding="utf-8") as f:
+    out_dir.mkdir(parents=True, exist_ok=True)
+    with (out_dir / "outcomes.jsonl").open("w", encoding="utf-8") as f:
         for rec in records:
             f.write(json.dumps(rec, ensure_ascii=False) + "\n")
 
-    summary = summarise(records, rows, excluded, args.run_date, window)
-    (OUT / "summary.json").write_text(json.dumps(summary, indent=1, ensure_ascii=False), encoding="utf-8")
+    summary = summarise(records, rows, excluded, args.run_date, window, vendors)
+    (out_dir / "summary.json").write_text(json.dumps(summary, indent=1, ensure_ascii=False), encoding="utf-8")
     print(json.dumps(summary, indent=1, ensure_ascii=False))
     return 0
 
 
-def summarise(records: list[dict], rows: list[dict], excluded: list[str], run_date: date, window: list[str]) -> dict:
+def summarise(records: list[dict], rows: list[dict], excluded: list[str], run_date: date, window: list[str],
+              vendors: list[str]) -> dict:
     ids = [r["id"] for r in rows]
     by = {(rec["id"], rec["endpoint"]): rec for rec in records}
     out: dict = {"run_date": str(run_date), "search_window_utc": window, "n": len(ids), "excluded_too_new": excluded,
                  "extractor": ex.EXTRACT_MODEL, "judge_A": JUDGES["A"], "endpoints": {}}
     vec = {}
-    for v in [*VENDORS, "model_only"]:
+    precise = [r["id"] for r in rows if "precision" in r["hardness_tags"]]
+    for v in [*vendors, "model_only"]:
         y = np.array([by[(i, v)]["judge_A"]["correct"] for i in ids], dtype=bool)
         vec[v] = y
         lo, hi = bootstrap_ci(y)
@@ -131,14 +143,18 @@ def summarise(records: list[dict], rows: list[dict], excluded: list[str], run_da
                       "extractor_miss_rate": round(len(miss) / max(int(g.sum()), 1), 3),
                       "correct_without_gold_string": [i for i, gi, yi in zip(ids, g, y) if yi and not gi],
                       "leaked_hits": sum(len(by[(i, v)]["leaked_ranks"]) for i in ids),
-                      "mean_hits": round(float(np.mean([by[(i, v)]["n_hits"] for i in ids])), 1)}
+                      "mean_hits": round(float(np.mean([by[(i, v)]["n_hits"] for i in ids])), 1),
+                      "snippet_style": ENDPOINTS[v].snippet_style,
+                      "precision_questions": len(precise),
+                      "precision_gold_in_snippets": sum(bool(by[(i, v)]["gold_ranks"]) for i in precise),
+                      "precision_correct": sum(by[(i, v)]["judge_A"]["correct"] for i in precise)}
         out["endpoints"][v] = stats
-    out["mcnemar_tinyfish_vs_linkup"] = round(mcnemar_exact(vec["tinyfish"], vec["linkup_fast"]), 4)
+    out["pairwise"] = pairwise({v: vec[v] for v in vendors})
     out["model_only_correct_ids"] = [i for i, y in zip(ids, vec["model_only"]) if y]
     tag_tab: dict[str, Counter] = defaultdict(Counter)
     cat_tab: dict[str, Counter] = defaultdict(Counter)
     for r in rows:
-        for v in VENDORS:
+        for v in vendors:
             ok = by[(r["id"], v)]["judge_A"]["correct"]
             for t in r["hardness_tags"]:
                 tag_tab[t][f"{v}_correct"] += ok
