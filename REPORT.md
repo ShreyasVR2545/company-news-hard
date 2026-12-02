@@ -1,8 +1,270 @@
-# Company News Hard: report
+# Company News Hard: a pilot study
 
-Prototype, not a leaderboard. Not affiliated with Openbenchmarks.
+Pilot study, 2026-12-02. Prototype, not a leaderboard. Not affiliated with Openbenchmarks.
 
-## Preregistration
+**Main finding: single-call, snippet-only company-news search saturates even with harder question designs, and
+snippet style is the only separator we observed.**
+
+## Summary for the Openbenchmarks team
+
+**Problem.** On the public Company News set, the top endpoints score 99–100%, so the board can no longer rank
+them. We tried to build a harder split that keeps the same protocol: one search per question, the question sent
+verbatim, 10 results, titles and snippets only, and the same extraction and accuracy prompts.
+
+**What we built.** An open pipeline with all five search endpoints, a fixed extractor, two judges from different
+model families, a disk cache for every call, and two keyboard-driven human review pages (questions and judge
+verdicts). We also froze a preregistration and ran two pilots of human-verified questions at zero cost.
+
+**The two pilots in 3 numbers**
+
+| | |
+| ---: | --- |
+| **100%** | best endpoint's score in both pilots: 15/15 in pilot 1 (both endpoints tested) and 14/14 in the re-pilot (3 of 5 endpoints) |
+| **97%** | of searches had the answer somewhere in the 10 snippets (97 of 100) |
+| **0 of 29** | questions answered by the extractor model without search, so the answers are not memorised |
+
+The re-pilot used stricter rules: each answer is a detail outside the headline, or the event had at most two
+outlets, and every event was 7–21 days old. Even so, the best three endpoints scored 14/14 (exact 95% interval
+77–100%). The only endpoint below the ceiling was Firecrawl (11/14). Its page descriptions lacked the detail on
+exactly the three questions it missed. No pair of endpoints is significantly different after Holm correction.
+
+**Why it saturates.** A question that names a little-known company makes almost every search result relevant.
+Few pages mention that company, so the results are its press release, the copies of it, and the one or two
+trade articles, and each of them carries the detail. Low coverage, which we expected to make questions hard,
+makes them easy once the company is named: there is no other news for the search to confuse it with. Harder
+wording does not change this, because the protocol rewards finding the company's page, and every endpoint does.
+
+**What would restore headroom (v2 proposals)**
+
+1. **Entity-discovery questions that do not name the company.** For example: "Which UK AI and data consultancy
+   appointed a new chief executive in November 2026?" The endpoint has to find the event from its attributes,
+   which is where index coverage and ranking differ. Gold is the company name, so the same accuracy rule
+   applies.
+2. **Stale-index "latest" traps.** Ask for the latest event of a type for a company that has had an older,
+   more widely covered event of the same type, and run 7–21 days after the newer one. An endpoint with a
+   stale or popularity-weighted index returns the older event. Pilot 1 tried this with headline facts; it
+   needs companies whose older event clearly outranks the new one, checked at drafting.
+3. **Snippet-efficiency metrics next to accuracy.** For each endpoint, report the rank of the first snippet
+   that contains the answer and the snippet text an extractor reads to reach it. These already separate
+   endpoints that tie on accuracy. In the re-pilot (exploratory, not preregistered), TinyFish reached the
+   answer after a median of about 250 characters of snippet text, against about 2,200 for Tavily. Tavily
+   returns about 14,700 characters per search and TinyFish about 2,400. Graded credit for near misses, such as
+   the right month but the wrong day, is a related option the human reviewer raised.
+
+**How you can use this today.** The pipeline runs any question set against all five endpoints, from cache, at
+no cost. The 29 pilot questions are published with answers and sources as a format reference. The two review
+pages make human verification fast: about 30–45 seconds per question and about 10 minutes for 18 judge items.
+
+**Offer.** We would like to build and test the v2 held-out set with you: about 80 questions of the three
+types above, verified by a human, run on your current endpoints, and kept out of this repository so it does
+not leak into search indexes or training data.
+
+## Results
+
+All numbers below come from scripts in this repository: per-question outcomes in [results/pilot/](results/pilot/)
+and the questions in [data/pilot/](data/pilot/). Judge A defines the score. Intervals are 95% percentile
+bootstrap intervals (10,000 resamples over questions) as preregistered. Exact Clopper-Pearson intervals are given
+next to them, because a bootstrap interval collapses to a point at 100%.
+
+![Accuracy per endpoint in both pilots](figures/fig_accuracy.png)
+
+### Pilot 1 (rules v1): headline-fact questions saturate
+
+15 human-verified questions under rules v1, run on TinyFish and Linkup `fast` in one window (2026-12-02,
+06:51–06:52 UTC). The questions were about recent events at small, private or non-US companies and asked for
+the main fact of the news.
+
+| Endpoint | Correct | Bootstrap CI | Exact CI | Answer in snippets | Answer-bearing snippets (mean, of 10) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Linkup `fast` | 15/15 | 100–100% | 78–100% | 15/15 | 9.7 |
+| TinyFish | 15/15 | 100–100% | 78–100% | 15/15 | 8.1 |
+| No search | 0/15 | 0–0% | 0–22% | n/a | n/a |
+
+- **Reported result:** headline-fact questions saturate even for low-coverage companies. The answer was in
+  about 9 of 10 snippets for every hardness tag (`low_coverage` 8.4, `precision` 9.0, `implicit_time` 9.3),
+  because one search returns the press release and its syndicated copies.
+- Exact McNemar between the two endpoints: no discordant pairs, p = 1.
+- Judge A agreed with a literal string match on 45 of 45 answers. The extractor missed no answer that was in
+  the snippets (0 of 30).
+- The preregistered adjustment rule (best above 90%) was triggered. Amendment 4 introduced stricter, checkable
+  rules and a re-pilot on all five endpoints.
+
+### Re-pilot (rules v2): detail questions also saturate
+
+15 questions drafted under rules v2. The human reviewer accepted all of them. One (a startup funding question)
+was 6 days old on the run date and was **excluded for age, not dropped for quality** (amendment 5). That leaves
+14 questions. Searches ran on 2026-12-02, 10:03–10:07 UTC, all five endpoints back to back.
+
+| Endpoint | Snippet style | Correct | Bootstrap CI | Exact CI | Answer in snippets |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Linkup `fast` | page-content extract | 14/14 | 100–100% | 77–100% | 14/14 |
+| Exa `lite` | query-specific highlights | 14/14 | 100–100% | 77–100% | 14/14 |
+| Tavily `advanced` | query-relevant content extract | 14/14 | 100–100% | 77–100% | 14/14 |
+| TinyFish | search-engine snippet | 13/14 | 79–100% | 66–100% | 14/14 |
+| Firecrawl | page description | 11/14 | 57–100% | 49–95% | 11/14 |
+| No search | n/a | 0/14 | 0–0% | 0–23% | n/a |
+
+![Answer in snippets vs accuracy, by snippet style](figures/fig_snippets.png)
+
+**Snippet style is what was measured, and the only thing that separated endpoints.** Amendment 4 named it in
+advance as the likely separator for detail questions.
+- Firecrawl returns a short page description per result, not text chosen for the query. On 3 of 14 questions
+  no description carried the detail (an exact closure date, an effective date, a service name), and Firecrawl
+  missed exactly those 3.
+- The four endpoints that return page text or query-relevant extracts had the answer in their snippets on every
+  question.
+- TinyFish's one miss is an extraction error, not a search failure. On the product question the answer was in
+  its snippet at rank 9, and the extractor picked the name of a product mentioned higher up.
+
+**Pairwise tests.** Exact two-sided McNemar on all 10 pairs:
+
+| Pair | Only first correct | Only second correct | p | p (Holm) |
+| --- | ---: | ---: | ---: | ---: |
+| Linkup, Exa or Tavily vs Firecrawl | 3 | 0 | 0.25 | 1.00 |
+| TinyFish vs Firecrawl | 2 | 0 | 0.50 | 1.00 |
+| Linkup, Exa or Tavily vs TinyFish | 1 | 0 | 1.00 | 1.00 |
+| Linkup, Exa and Tavily with each other | 0 | 0 | 1.00 | 1.00 |
+
+No pair is separated, uncorrected or Holm-corrected, so all five endpoints form one tier. With at most 3
+discordant pairs, a McNemar test could not reach p < 0.05 here even uncorrected.
+
+**Coverage strata (descriptive, fixed before results in amendment 5).** The 3 well-covered questions (strict
+`precision`) and the 11 lightly covered ones (strict `low_coverage`) look the same. On the well-covered ones,
+the top four endpoints scored 3/3 and Firecrawl 2/3. On the lightly covered ones, Linkup, Exa and Tavily scored
+11/11, TinyFish 10/11 and Firecrawl 9/11. The answer was in the snippets of every endpoint other than Firecrawl
+for all 14 questions.
+
+**Snippet efficiency (exploratory, added after the results, not preregistered).** These numbers come from the
+same cached searches and are computed in `scripts/export_pilot.py`.
+
+| Endpoint | Answer at rank 1 | Mean rank of first answer | Median snippet characters to the first answer | Median snippet characters per search |
+| --- | ---: | ---: | ---: | ---: |
+| TinyFish | 12/14 | 1.71 | 254 | 2,370 |
+| Firecrawl | 10/11 | 1.09 | 420 | 2,457 |
+| Linkup `fast` | 14/14 | 1.00 | 1,006 | 9,466 |
+| Exa `lite` | 14/14 | 1.00 | 1,152 | 5,733 |
+| Tavily `advanced` | 9/14 | 1.43 | 2,190 | 14,720 |
+
+Endpoints that tie on accuracy differ several-fold in how much text an agent must read to reach the answer.
+That difference matters for cost and latency in agent pipelines, and it is a candidate v2 metric.
+
+### Hypotheses, reported as exploratory (n = 14)
+
+Amendment 5 made H1 exploratory before the re-pilot ran. All results are reported, as preregistered.
+
+| Hypothesis | Result on the re-pilot (n = 14) | Holds? |
+| --- | --- | --- |
+| H1a: best endpoint's 95% bootstrap upper bound below 95% | 3 endpoints at 14/14, upper bound 100% | No |
+| H1b: at least 2 Holm-separated pairs | 0 pairs | No |
+| H1b-s1 and H1b-s2: more pairs than the public set | Not run: the public set was not re-run (no Phase 4); 0 pairs cannot exceed any public count | No |
+| H1c: a separated pair among Exa, Linkup and Tavily | All three at 14/14, no discordant pairs | No |
+| H2: judges agree with each other and with a human | See below | Yes, on easy items |
+| H3: graded confidence separates the top pair sooner | Not attempted (amendment 5); the top pair has no discordant answers | n/a |
+
+Power (docs/POWER.md, now including the spread measured in the re-pilot, 100/100/100/93/79%): at n = 80 such a
+spread would give 2 or more Holm-separated pairs with probability 0.91–0.96. Those separations would only set
+Firecrawl (and possibly TinyFish) apart from a tied top three. H1a would still fail, because the top three are
+at the ceiling.
+
+### Judge agreement (H2)
+
+![Judge agreement](figures/fig_judges.png)
+
+| Comparison | Items | Agree | Cohen's kappa |
+| --- | ---: | ---: | ---: |
+| Judge A vs Judge B, all re-pilot answers | 84 | 84 | 1.00 |
+| Human vs Judge A, labelled sample | 18 | 18 | 1.00 |
+| Human vs Judge B, labelled sample | 18 | 18 | 1.00 |
+
+- **Judges:** Judge A is `openai/gpt-oss-120b` and Judge B is `qwen/qwen3.8-27b`, both on Groq. Both judges
+  also matched a literal check of gold or an accepted variant on every answer.
+- **The labelled sample:** the A/B disagreements were empty, so the 18 items were filled in a fixed priority
+  order (`src/cnh/judge_page.py`). It covers all 3 wrong answers from search endpoints, 6 correct answers worded
+  differently from gold (for example "Dec. 30", "Apave" for "Apave Group", "Lockton, Inc."), and 9 random
+  agreements. The human labelled each answer independently: 12 correct, 6 incorrect, none unsure.
+- **Reading:** kappa 1.00 reflects easy items, not a proven judge. The answers were either exact matches, simple
+  format variants or clearly different entities. H2's "concentrated disagreements" clause cannot be assessed
+  with zero disagreements. Because the sample over-represents wrong and reworded answers, the human comparison is
+  reported unweighted.
+- **Hardest case:** the hardest call was a closure date answered as "December 2026" against gold "December 30,
+  2026". The judges and the human all marked it incorrect. The reviewer noted that a wrong month should score
+  worse than a correct month without the day; this supports graded credit in v2.
+
+### Objections a vendor could raise
+
+- **"14 questions cannot rank anyone."** Agreed. This pilot claims saturation, not a ranking. Saturation is
+  supported by two independent pieces of evidence: accuracy, and the answer appearing in about 5–9 of 10
+  snippets per question, which does not depend on the extractor or the judge.
+- **"Firecrawl's misses are the extractor's fault."** No. On all three misses the answer was absent from every
+  Firecrawl snippet, so no extractor could have found it. Firecrawl's full page content (not used, per protocol)
+  might well contain it.
+- **"Free-tier service differs from paid."** Possible. All calls used free tiers, and paid plans may rank or
+  extract differently.
+- **"The questions were drafted by an LLM with web search, so they favour pages that LLM search finds."**
+  Possible. A drafting search engine finds the same well-indexed pages, which biases toward findable events.
+  Entity-discovery questions reduce this, because the drafter starts from the event, not the company.
+
+## Limitations
+
+- **Small n.** 15 and 14 questions. Exact intervals at the ceiling still reach down to 77–78%. Everything here
+  is exploratory and descriptive.
+- **Free-tier extractor and judges.** `gemini-3.5-flash-lite` and two open-weight judges on Groq, not the
+  models Openbenchmarks uses. On these items the extractor missed only one answer that was in the snippets.
+- **Kappa 1.00 reflects easy items.** The judges were never tested on hard cases such as partial answers,
+  parent vs subsidiary, or hedged answers.
+- **BridgePro's soft answer.** The product question's gold is the phrase "Procurement as a Service", which
+  reads more like a description than a name. Two of the four wrong answers from search endpoints are on this
+  question. Without it, TinyFish, Linkup, Exa and Tavily all score 13/13 and Firecrawl 11/13.
+- **Quota breach in the re-pilot.** `low_coverage` was on 11 of 14 questions (cap 60%) and `implicit_time` on 2
+  of 14 (minimum 25%). This was accepted before results (amendment 5). Under the strict rules, well-covered
+  events whose detail is missing from every source's lead were rare: 3 of about 10 checked.
+- **One run, one day.** Search results change. Re-running the cached pipeline reproduces these numbers
+  exactly, but a fresh run would not.
+- **Run one day early.** The re-pilot ran one day before the 7–21 day window opened for the full set. The one
+  question too young that day was excluded (amendment 5).
+- **Drafting by Claude.** Candidates and gold answers were drafted by Claude (Anthropic) and verified by a human
+  from the source text. Claude was never used as a judge.
+
+## Proposed full study
+
+What a confirmatory version would need, given these pilots:
+
+1. **A v2 question mix.** About 80 held-out questions: roughly 40 entity-discovery questions, 20 stale-index
+   "latest" traps and 20 rules-v2 detail questions as a saturation control. The six categories stay.
+2. **Pilot the v2 types first.** 15 questions of each new type on all five endpoints. Proceed if the best
+   endpoint scores 60–85%, using the same symmetric adjustment rule.
+3. **Amend the `low_coverage` cap.** The 60% cap is not workable under strict v2 rules, because strict
+   `precision` on well-covered events is rare. Proposal: drop the cap for detail questions and require
+   reporting by coverage stratum. Entity-discovery questions are mostly about low-coverage companies by design,
+   which is why they can be hard.
+4. **Metrics.** Accuracy (Judge A), answer in snippets, rank of the first answer and snippet characters to the
+   answer, all preregistered this time. Graded credit for near misses is a secondary metric.
+5. **Statistics.** Exact McNemar with Holm, as here. With the measured spread, n = 80 gives 2 or more separated
+   pairs with probability 0.91–0.96, but only if the new types break the ceiling (docs/POWER.md).
+6. **Timeline (about 4 weeks).**
+   - Week 1: v2 type pilot.
+   - Weeks 2–3: draft in three batches, each reviewed within a day, every event 7–21 days old on run day.
+   - Week 4: re-check the "latest" traps 48 hours before the run, then run, judge review and report.
+   - The held-out set stays private and is shared with Openbenchmarks on request.
+
+## Method
+
+- **Protocol:** as preregistered below. The search adapters are ported from the Openbenchmarks harness (MIT,
+  commit fe65370) with byte-identical request bodies and parsing.
+  - Every call is cached in `cache/` (not published), so every step can be resumed and re-run at no cost.
+  - Extractor: `gemini-3.5-flash-lite` with their extraction prompt verbatim.
+  - Judges: their accuracy prompt verbatim, plus a 0–100 confidence.
+- **Question workflow:**
+  - Claude drafts each question with a source quote, a text-fragment link, the evidence for each strict tag and
+    a calibrated confidence.
+  - A pre-screen script checks the frozen rules.
+  - The human reviewer decides each question from the source text on the question review page.
+  - Judge verdicts are checked on the judge review page.
+- **Cost:** zero; all calls used free tiers. The re-pilot used 70 searches, 84 Gemini calls (about 167K input
+  tokens), and 35 calls per judge on Groq (identical question and answer pairs are judged once). Pilot 1 used
+  30 searches, 45 Gemini calls and 44 Groq calls.
+
+## Preregistration and amendments log
 
 **Frozen 2026-12-02 (GATE 1), before any vendor run on benchmark questions.** Any later change is listed under
 "Amendments" with its date and reason. Design rationale is in [docs/DECISIONS.md](docs/DECISIONS.md) (D1.1–D1.3).
@@ -211,27 +473,3 @@ same day, after the re-pilot questions were drafted and before any vendor was ru
    - **Pilot questions are published with answers.** They are pilot items, not held-out items, and no held-out set
      exists. The two judges run on every item; the human judge review covers all A/B disagreements plus a small
      sample of agreements (about 15–20 items, instead of about 30).
-
-## Results
-
-### Pilot 1 (2026-12-02): headline-fact questions saturate
-
-15 human-verified questions under rules v1, run on TinyFish and Linkup `fast` in one window (06:51–06:52 UTC).
-Aggregate numbers are in [docs/PILOT.md](docs/PILOT.md); questions stay private.
-
-| Endpoint | Correct | Gold in snippets | Answer-bearing snippets per question (mean, of 10) |
-| --- | ---: | ---: | ---: |
-| Linkup `fast` | 15/15 | 15/15 | 9.7 |
-| TinyFish | 15/15 | 15/15 | 8.1 |
-| No search | 0/15 | n/a | n/a |
-
-- **Finding:** questions that name a company and ask for the headline fact of its latest news saturate even when
-  the company is small, private or non-US. The answer was in about 9 of 10 snippets for every hardness tag
-  (`low_coverage` 8.4, `precision` 9.0, `implicit_time` 9.3), because one search returns the press release and
-  its syndicated copies. On these questions an endpoint mostly needs to find the company, which both did.
-- **Reading:** exact 95% interval for 15/15 is 78–100%, so the pilot alone does not prove saturation, but the
-  snippet density is separate evidence that the questions were easy, not that the endpoints were lucky.
-- **Checks:** Judge A agreed with a literal string match on 45/45 answers; the extractor missed no answer that
-  was in the snippets (0/30); the no-search baseline answered none.
-- **Consequence:** the preregistered adjustment rule (best above 90%) was triggered, and amendment 4 replaced
-  the tag definitions.

@@ -1,6 +1,8 @@
 # Pilot results (Phase 2, 2026-12-02)
 
-Aggregate numbers only. Questions and answers stay private because pilot items may enter the held-out set.
+Pilot 1 summary. Since amendment 5 (pilot study) the questions are published with answers in
+[data/pilot/](../data/pilot/), with per-question outcomes in [results/pilot/](../results/pilot/). The re-pilot
+is reported in [REPORT.md](../REPORT.md).
 
 ## Setup
 
