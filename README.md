@@ -123,7 +123,9 @@ stale-index "latest" traps and snippet-efficiency metrics.
 ## License and citation
 
 - Code: MIT ([LICENSE](LICENSE)).
-- Data: CC-BY-4.0. The public set is Openbenchmarks' (CC-BY-4.0); the pilot questions are ours.
+- Data: files under `data/` are licensed separately from the code, under CC-BY-4.0. The public set in
+  [data/public/](data/public/README.md) is Openbenchmarks' (CC-BY-4.0, attributed there); the pilot questions in
+  [data/pilot/](data/pilot/README.md) are ours. See also [data/hard/README.md](data/hard/README.md).
 
 ```bibtex
 @misc{company_news_hard_2026,
