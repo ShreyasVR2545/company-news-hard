@@ -1,5 +1,7 @@
 # Budget and API keys (zero cost)
 
+> Superseded by amendment 5 (2 Dec 2026): published as a pilot study; this timeline applies only to the proposed full study.
+
 Limits were read from each provider's own docs on 2026-12-02. Regenerate the tables with
 `<python> scripts/budget.py --n-hard <N>`; the script exits non-zero if planned usage exceeds a free quota.
 
