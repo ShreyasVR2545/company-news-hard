@@ -68,6 +68,8 @@ def judge(which: str, question: str, gold: str, accepted: list[str], answer: str
     }
     if model.startswith("openai/gpt-oss"):
         body["reasoning_effort"] = "low"  # their judge runs with thinking disabled; "low" is the closest setting
+    elif model.startswith("qwen/"):
+        body["reasoning_effort"] = "none"  # Qwen can switch thinking off entirely, as their judge does
     env = chat(GROQ, f"judge_{which}", body)
     parsed = parse_json(content(env))
     correct = parsed.get("correct")

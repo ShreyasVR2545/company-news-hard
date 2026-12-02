@@ -72,3 +72,11 @@ def bootstrap_ci(outcomes: np.ndarray, n_resamples: int = 10_000, level: float =
     means = x[rng.integers(0, len(x), size=(n_resamples, len(x)))].mean(axis=1)
     tail = (1 - level) / 2
     return float(np.quantile(means, tail)), float(np.quantile(means, 1 - tail))
+
+
+def cohen_kappa(a: list[bool] | np.ndarray, b: list[bool] | np.ndarray) -> float:
+    """Cohen's kappa for two binary raters. Returns 1.0 when both raters are constant and identical."""
+    x, y = np.asarray(a, dtype=bool), np.asarray(b, dtype=bool)
+    po = float(np.mean(x == y))
+    pe = float(x.mean() * y.mean() + (1 - x.mean()) * (1 - y.mean()))
+    return 1.0 if pe == 1.0 else (po - pe) / (1 - pe)

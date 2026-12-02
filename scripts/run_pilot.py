@@ -28,7 +28,7 @@ from cnh.judge import JUDGES, judge
 from cnh.llm import GEMINI, GROQ, QuotaExhausted, list_models
 from cnh.scoring import gold_in_snippets
 from cnh.search import ENDPOINTS, search
-from cnh.stats import bootstrap_ci, pairwise
+from cnh.stats import bootstrap_ci, cohen_kappa, pairwise
 
 DEFAULT_ENDPOINTS = "tinyfish,linkup_fast"
 RESULTS = ROOT / "results" / "hard"
@@ -41,12 +41,17 @@ def out_of_window(row: dict, run_date: date, rules: str) -> bool:
     return any(not lo <= date.fromisoformat(row[k]) <= hi for k in ("event_date", "published_date"))
 
 
-def confirm_models() -> None:
+def confirm_models(judges: list[str]) -> None:
     gemini, groq = set(list_models(GEMINI)), set(list_models(GROQ))
-    missing = [m for m in [ex.EXTRACT_MODEL] if m not in gemini] + [JUDGES["A"]] * (JUDGES["A"] not in groq)
+    missing = [m for m in [ex.EXTRACT_MODEL] if m not in gemini] + [JUDGES[j] for j in judges if JUDGES[j] not in groq]
     if missing:
         raise SystemExit(f"model(s) not listed today: {missing}")
-    print(f"models confirmed: extractor {ex.EXTRACT_MODEL} (Gemini), Judge A {JUDGES['A']} (Groq)")
+    print(f"models confirmed: extractor {ex.EXTRACT_MODEL} (Gemini), judges {[JUDGES[j] for j in judges]} (Groq)")
+
+
+def stratum(row: dict) -> str:
+    """Amendment 5: descriptive split, well-covered (precision-tagged) vs lightly covered (low_coverage)."""
+    return "lightly_covered" if "low_coverage" in row["hardness_tags"] else "well_covered"
 
 
 def main() -> int:
@@ -57,6 +62,7 @@ def main() -> int:
     ap.add_argument("--endpoints", default=DEFAULT_ENDPOINTS)
     ap.add_argument("--rules", choices=["v1", "v2"], default="v1")
     ap.add_argument("--out-name", default="pilot")
+    ap.add_argument("--judges", default="A", help="A or A,B")
     args = ap.parse_args()
     vendors = args.endpoints.split(",")
     if bad := [v for v in vendors if v not in ENDPOINTS]:
@@ -67,7 +73,8 @@ def main() -> int:
     excluded = [r["id"] for r in rows if out_of_window(r, args.run_date, args.rules)]
     rows = [r for r in rows if r["id"] not in excluded]
     print(f"run date {args.run_date}: {len(rows)} questions; excluded as outside the age window ({args.rules}): {excluded or 'none'}")
-    confirm_models()
+    judges = args.judges.split(",")
+    confirm_models(judges)
 
     # 1. Search: all endpoints back to back, so they share one time window.
     hits: dict[tuple[str, str], list] = {}
@@ -96,16 +103,20 @@ def main() -> int:
                 else:
                     h = hits[(r["id"], v)]
                     e = ex.extract(r["question"], h)
-                j = judge("A", r["question"], r["gold_answer"], r["acceptable_variants"], e["answer"])
+                js = {w: judge(w, r["question"], r["gold_answer"], r["acceptable_variants"], e["answer"]) for w in judges}
+                j = js["A"]
                 records.append({
                     "id": r["id"], "endpoint": v, "category": r["category"], "tags": r["hardness_tags"],
                     "question": r["question"], "gold": r["gold_answer"], "answer": e["answer"],
                     "cited_url": e["cited_url"], "n_hits": len(h), "gold_ranks": gold_in_snippets(h, forms),
                     "leaked_ranks": [i for i, x in enumerate(h, 1) if x.leaked()],
-                    "judge_A": j, "extract_tokens": e["tokens"], "search": meta.get((r["id"], v)),
+                    **{f"judge_{w}": js[w] for w in judges}, "stratum": stratum(r),
+                    "accepted": r["acceptable_variants"], "evidence_quote": r.get("evidence_quote", ""),
+                    "extract_tokens": e["tokens"], "search": meta.get((r["id"], v)),
                     "hits": [{"url": x.url, "title": x.title, "snippet": x.snippet} for x in h],
                 })
-                print(f"  {r['id']} {v:<12} {'OK ' if j['correct'] else 'no '} conf={j['confidence']!s:>4} "
+                agree = "" if len(js) < 2 else (" A=B" if js["A"]["correct"] == js["B"]["correct"] else " A!=B")
+                print(f"  {r['id']} {v:<15} {'OK ' if j['correct'] else 'no '} conf={j['confidence']!s:>4}{agree} "
                       f"gold@{records[-1]['gold_ranks'] or '-'} answer={e['answer'][:60]!r}")
     except QuotaExhausted as exc:
         print(f"STOPPED: {exc}")
@@ -116,17 +127,18 @@ def main() -> int:
         for rec in records:
             f.write(json.dumps(rec, ensure_ascii=False) + "\n")
 
-    summary = summarise(records, rows, excluded, args.run_date, window, vendors)
+    summary = summarise(records, rows, excluded, args.run_date, window, vendors, judges)
     (out_dir / "summary.json").write_text(json.dumps(summary, indent=1, ensure_ascii=False), encoding="utf-8")
     print(json.dumps(summary, indent=1, ensure_ascii=False))
     return 0
 
 
 def summarise(records: list[dict], rows: list[dict], excluded: list[str], run_date: date, window: list[str],
-              vendors: list[str]) -> dict:
+              vendors: list[str], judges: list[str] | None = None) -> dict:
+    judges = judges or ["A"]
     ids = [r["id"] for r in rows]
     by = {(rec["id"], rec["endpoint"]): rec for rec in records}
-    out: dict = {"run_date": str(run_date), "search_window_utc": window, "n": len(ids), "excluded_too_new": excluded,
+    out: dict = {"run_date": str(run_date), "search_window_utc": window, "n": len(ids), "excluded_for_age": excluded,
                  "extractor": ex.EXTRACT_MODEL, "judge_A": JUDGES["A"], "endpoints": {}}
     vec = {}
     precise = [r["id"] for r in rows if "precision" in r["hardness_tags"]]
@@ -150,6 +162,21 @@ def summarise(records: list[dict], rows: list[dict], excluded: list[str], run_da
                       "precision_correct": sum(by[(i, v)]["judge_A"]["correct"] for i in precise)}
         out["endpoints"][v] = stats
     out["pairwise"] = pairwise({v: vec[v] for v in vendors})
+    if "B" in judges:
+        a = [rec["judge_A"]["correct"] for rec in records]
+        b = [rec["judge_B"]["correct"] for rec in records]
+        out["judge_agreement_AB"] = {"items": len(a), "agree": sum(x == y for x, y in zip(a, b)),
+                                     "kappa": round(cohen_kappa(a, b), 3),
+                                     "B_accuracy_by_endpoint": {v: sum(by[(i, v)]["judge_B"]["correct"] for i in ids)
+                                                                for v in [*vendors, "model_only"]}}
+    strata: dict[str, dict] = {}
+    for r in rows:
+        st = strata.setdefault(stratum(r), {"n": 0})
+        st["n"] += 1
+        for v in vendors:
+            st[f"{v}_correct"] = st.get(f"{v}_correct", 0) + by[(r["id"], v)]["judge_A"]["correct"]
+            st[f"{v}_gold_in_snippets"] = st.get(f"{v}_gold_in_snippets", 0) + bool(by[(r["id"], v)]["gold_ranks"])
+    out["by_stratum"] = strata
     out["model_only_correct_ids"] = [i for i, y in zip(ids, vec["model_only"]) if y]
     tag_tab: dict[str, Counter] = defaultdict(Counter)
     cat_tab: dict[str, Counter] = defaultdict(Counter)
