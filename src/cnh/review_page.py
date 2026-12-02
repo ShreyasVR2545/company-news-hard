@@ -12,7 +12,7 @@ import re
 from datetime import date
 from typing import Any
 
-from .candidates import MIN_AGE_DAYS, WINDOW_START, answers, prescreen
+from .candidates import MAX_AGE_DAYS_V2, MIN_AGE_DAYS, WINDOW_START, answers, prescreen, run_window
 
 REJECT_REASONS = ("wrong answer", "ambiguous", "not verifiable", "too easy", "overlaps FinSearch", "date out of window",
                   "other")
@@ -45,21 +45,24 @@ def risk_order(row: dict[str, Any]) -> tuple[int, int, str]:
     return (row["confidence"], -len(row["risk_flags"]), row["id"])
 
 
-def card_data(rows: list[dict[str, Any]], run_date: date) -> list[dict[str, Any]]:
+def card_data(rows: list[dict[str, Any]], run_date: date, rules: str = "v1") -> list[dict[str, Any]]:
     out = []
     for r in sorted(rows, key=risk_order):
         quote_html, found = highlight(r["evidence_quote"], answers(r))
         sec_html, _ = highlight(r.get("secondary_quote", ""), answers(r))
         out.append({**r, "quote_html": quote_html, "quote_has_answer": found, "secondary_quote_html": sec_html,
-                    "prescreen": prescreen(r, run_date)})
+                    "prescreen": prescreen(r, run_date, rules)})
     return out
 
 
-def build(rows: list[dict[str, Any]], *, source_name: str, run_date: date, built: str) -> str:
+def build(rows: list[dict[str, Any]], *, source_name: str, run_date: date, built: str, rules: str = "v1") -> str:
+    window = run_window(rows) if rules == "v2" else None
     payload = {
         "source": source_name, "built": built, "run_date": str(run_date),
-        "window_start": str(WINDOW_START), "min_age_days": MIN_AGE_DAYS,
-        "reject_reasons": list(REJECT_REASONS), "cards": card_data(rows, run_date),
+        "window_start": str(WINDOW_START), "min_age_days": MIN_AGE_DAYS, "rules": rules,
+        "max_age_days": MAX_AGE_DAYS_V2 if rules == "v2" else None,
+        "run_window": [str(d) for d in window] if window else None,
+        "reject_reasons": list(REJECT_REASONS), "cards": card_data(rows, run_date, rules),
     }
     data = json.dumps(payload, ensure_ascii=False).replace("</", "<\\/")
     return TEMPLATE.replace("__DATA__", data).replace("__STORAGE_KEY__", f"cnh-qreview-{source_name}")
@@ -149,6 +152,7 @@ TEMPLATE = r"""<!doctype html>
       Decisions save in this browser automatically; use <b>Export JSON</b> when done and save the file into
       <code>review/</code>.</p>
   </details>
+  <div id="rulesline" class="hint" style="margin-bottom:10px"></div>
   <div class="chips" id="chips"></div>
   <div id="card"></div>
 </main>
@@ -173,13 +177,35 @@ function dateCheck(iso) {
   const start = new Date(DATA.window_start + "T00:00:00");
   if (d < start) return {bad: true, text: `before ${DATA.window_start}`, age};
   if (age < DATA.min_age_days) return {bad: true, text: `within ${DATA.min_age_days} days of today (${age} days old)`, age};
+  if (DATA.max_age_days && age > DATA.max_age_days) return {bad: true, text: `older than ${DATA.max_age_days} days (${age} days old)`, age};
   return {bad: false, text: `${age} days old, inside the window`, age};
+}
+
+function rulesLine() {
+  if (DATA.rules !== "v2") return "";
+  const w = DATA.run_window;
+  return `Rules v2 (amendment B): every question must be ${DATA.min_age_days}–${DATA.max_age_days} days old on run day. ` +
+    (w && w[0] <= w[1] ? `This set fits run dates <b>${esc(w[0])} to ${esc(w[1])}</b>.` : `<span class="redflag">No run date fits every question</span>`);
+}
+
+function strictHtml(c) {
+  const s = c.strict || {};
+  const parts = [];
+  if (s.precision) parts.push(`<li><b>precision (strict)</b>: answer absent from the title and first two sentences of ` +
+    (s.precision.sources_checked || []).map(x => `<a href="${esc(x.url)}" target="_blank" rel="noopener noreferrer">${esc(x.label || x.url)}</a>`).join(", ") +
+    (s.precision.note ? ` — ${esc(s.precision.note)}` : "") + `</li>`);
+  if (s.low_coverage) parts.push(`<li><b>low coverage (strict)</b>: newswire ${s.low_coverage.wire_distribution ? "YES" : "no"}; ` +
+    `independent outlets found: ${(s.low_coverage.independent_outlets || []).map(esc).join(", ")}` +
+    (s.low_coverage.note ? ` — ${esc(s.low_coverage.note)}` : "") + `</li>`);
+  if (s.implicit_time) parts.push(`<li><b>implicit time (strict)</b>: older event — ${esc(s.implicit_time.older_event)}</li>`);
+  return parts.length ? `<div class="hint" style="margin-top:8px">Drafting-time evidence for the strict tags:</div><ul class="tags">${parts.join("")}</ul>` : "";
 }
 
 function statusOf(id) { const d = decisions[id]; return d ? d.decision : ""; }
 
 function render() {
   const done = cards.filter(c => decisions[c.id] && (decisions[c.id].decision !== "reject" || decisions[c.id].reason)).length;
+  document.getElementById("rulesline").innerHTML = rulesLine();
   document.getElementById("progress").textContent = `${done} / ${cards.length} decided · card ${idx + 1}`;
   document.getElementById("barfill").style.width = `${100 * done / cards.length}%`;
   document.getElementById("chips").innerHTML = cards.map((c, i) =>
@@ -220,6 +246,7 @@ function render() {
       — published as written: <span class="written">${esc(c.secondary_published_as_written || "")}</span>
       ${c.secondary_quote ? `<div class="quote">“${c.secondary_quote_html}”</div>` : ""}</div>
     <ul class="tags">${tags}</ul>
+    ${strictHtml(c)}
     <details class="why"><summary>My reasoning and self-consistency check</summary>
       <p>${esc(c.reasoning)}</p><p><b>Re-derivation:</b> ${esc(c.self_consistency)}</p>
       <p>Event date (drafter): ${esc(c.event_date)}</p></details>
