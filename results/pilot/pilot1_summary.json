@@ -1,0 +1,124 @@
+{
+ "run_date": "2026-12-02",
+ "search_window_utc": [
+  "2026-12-02T06:51:08.547702+00:00",
+  "2026-12-02T06:52:15.385731+00:00"
+ ],
+ "n": 15,
+ "excluded_too_new": [],
+ "extractor": "gemini-3.5-flash-lite",
+ "judge_A": "openai/gpt-oss-120b",
+ "endpoints": {
+  "tinyfish": {
+   "correct": 15,
+   "accuracy": 1.0,
+   "ci95": [
+    1.0,
+    1.0
+   ],
+   "empty_answers": 0,
+   "gold_in_snippets": 15,
+   "extractor_misses_when_gold_present": [],
+   "extractor_miss_rate": 0.0,
+   "correct_without_gold_string": [],
+   "leaked_hits": 0,
+   "mean_hits": 9.8
+  },
+  "linkup_fast": {
+   "correct": 15,
+   "accuracy": 1.0,
+   "ci95": [
+    1.0,
+    1.0
+   ],
+   "empty_answers": 0,
+   "gold_in_snippets": 15,
+   "extractor_misses_when_gold_present": [],
+   "extractor_miss_rate": 0.0,
+   "correct_without_gold_string": [],
+   "leaked_hits": 0,
+   "mean_hits": 9.9
+  },
+  "model_only": {
+   "correct": 0,
+   "accuracy": 0.0,
+   "ci95": [
+    0.0,
+    0.0
+   ],
+   "empty_answers": 1
+  }
+ },
+ "mcnemar_tinyfish_vs_linkup": 1.0,
+ "model_only_correct_ids": [],
+ "by_tag": {
+  "disambiguation": {
+   "tinyfish_correct": 14,
+   "tinyfish_n": 14,
+   "linkup_fast_correct": 14,
+   "linkup_fast_n": 14
+  },
+  "implicit_time": {
+   "tinyfish_correct": 7,
+   "tinyfish_n": 7,
+   "linkup_fast_correct": 7,
+   "linkup_fast_n": 7
+  },
+  "low_coverage": {
+   "tinyfish_correct": 4,
+   "tinyfish_n": 4,
+   "linkup_fast_correct": 4,
+   "linkup_fast_n": 4
+  },
+  "precision": {
+   "tinyfish_correct": 4,
+   "tinyfish_n": 4,
+   "linkup_fast_correct": 4,
+   "linkup_fast_n": 4
+  },
+  "recency": {
+   "tinyfish_correct": 12,
+   "tinyfish_n": 12,
+   "linkup_fast_correct": 12,
+   "linkup_fast_n": 12
+  }
+ },
+ "by_category": {
+  "acquirers": {
+   "tinyfish_correct": 2,
+   "tinyfish_n": 2,
+   "linkup_fast_correct": 2,
+   "linkup_fast_n": 2
+  },
+  "cuts": {
+   "tinyfish_correct": 2,
+   "tinyfish_n": 2,
+   "linkup_fast_correct": 2,
+   "linkup_fast_n": 2
+  },
+  "financing": {
+   "tinyfish_correct": 4,
+   "tinyfish_n": 4,
+   "linkup_fast_correct": 4,
+   "linkup_fast_n": 4
+  },
+  "hires": {
+   "tinyfish_correct": 2,
+   "tinyfish_n": 2,
+   "linkup_fast_correct": 2,
+   "linkup_fast_n": 2
+  },
+  "offices": {
+   "tinyfish_correct": 2,
+   "tinyfish_n": 2,
+   "linkup_fast_correct": 2,
+   "linkup_fast_n": 2
+  },
+  "products": {
+   "tinyfish_correct": 3,
+   "tinyfish_n": 3,
+   "linkup_fast_correct": 3,
+   "linkup_fast_n": 3
+  }
+ }
+}

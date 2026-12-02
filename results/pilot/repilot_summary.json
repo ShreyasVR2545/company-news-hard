@@ -1,0 +1,379 @@
+{
+ "run_date": "2026-12-02",
+ "search_window_utc": [
+  "2026-12-02T11:16:30.466348+00:00",
+  "2026-12-02T11:16:30.521938+00:00"
+ ],
+ "n": 14,
+ "excluded_for_age": [],
+ "extractor": "gemini-3.5-flash-lite",
+ "judge_A": "openai/gpt-oss-120b",
+ "endpoints": {
+  "tinyfish": {
+   "correct": 13,
+   "accuracy": 0.929,
+   "ci95": [
+    0.786,
+    1.0
+   ],
+   "empty_answers": 0,
+   "gold_in_snippets": 14,
+   "extractor_misses_when_gold_present": [
+    "rp-08"
+   ],
+   "extractor_miss_rate": 0.071,
+   "correct_without_gold_string": [],
+   "leaked_hits": 0,
+   "mean_hits": 10.0,
+   "snippet_style": "search-engine snippet (`snippet`)",
+   "precision_questions": 6,
+   "precision_gold_in_snippets": 6,
+   "precision_correct": 6
+  },
+  "linkup_fast": {
+   "correct": 14,
+   "accuracy": 1.0,
+   "ci95": [
+    1.0,
+    1.0
+   ],
+   "empty_answers": 0,
+   "gold_in_snippets": 14,
+   "extractor_misses_when_gold_present": [],
+   "extractor_miss_rate": 0.0,
+   "correct_without_gold_string": [],
+   "leaked_hits": 0,
+   "mean_hits": 10.0,
+   "snippet_style": "page-content extract (`content`)",
+   "precision_questions": 6,
+   "precision_gold_in_snippets": 6,
+   "precision_correct": 6
+  },
+  "exa_lite": {
+   "correct": 14,
+   "accuracy": 1.0,
+   "ci95": [
+    1.0,
+    1.0
+   ],
+   "empty_answers": 0,
+   "gold_in_snippets": 14,
+   "extractor_misses_when_gold_present": [],
+   "extractor_miss_rate": 0.0,
+   "correct_without_gold_string": [],
+   "leaked_hits": 0,
+   "mean_hits": 10.0,
+   "snippet_style": "query-specific highlights (`highlights`, joined)",
+   "precision_questions": 6,
+   "precision_gold_in_snippets": 6,
+   "precision_correct": 6
+  },
+  "tavily_advanced": {
+   "correct": 14,
+   "accuracy": 1.0,
+   "ci95": [
+    1.0,
+    1.0
+   ],
+   "empty_answers": 0,
+   "gold_in_snippets": 14,
+   "extractor_misses_when_gold_present": [],
+   "extractor_miss_rate": 0.0,
+   "correct_without_gold_string": [],
+   "leaked_hits": 0,
+   "mean_hits": 9.9,
+   "snippet_style": "query-relevant content extract (`content`)",
+   "precision_questions": 6,
+   "precision_gold_in_snippets": 6,
+   "precision_correct": 6
+  },
+  "firecrawl": {
+   "correct": 11,
+   "accuracy": 0.786,
+   "ci95": [
+    0.571,
+    1.0
+   ],
+   "empty_answers": 1,
+   "gold_in_snippets": 11,
+   "extractor_misses_when_gold_present": [],
+   "extractor_miss_rate": 0.0,
+   "correct_without_gold_string": [],
+   "leaked_hits": 0,
+   "mean_hits": 9.7,
+   "snippet_style": "page description (`description`)",
+   "precision_questions": 6,
+   "precision_gold_in_snippets": 4,
+   "precision_correct": 4
+  },
+  "model_only": {
+   "correct": 0,
+   "accuracy": 0.0,
+   "ci95": [
+    0.0,
+    0.0
+   ],
+   "empty_answers": 1
+  }
+ },
+ "pairwise": [
+  {
+   "a": "tinyfish",
+   "b": "linkup_fast",
+   "only_a": 0,
+   "only_b": 1,
+   "p": 1.0,
+   "p_holm": 1.0
+  },
+  {
+   "a": "tinyfish",
+   "b": "exa_lite",
+   "only_a": 0,
+   "only_b": 1,
+   "p": 1.0,
+   "p_holm": 1.0
+  },
+  {
+   "a": "tinyfish",
+   "b": "tavily_advanced",
+   "only_a": 0,
+   "only_b": 1,
+   "p": 1.0,
+   "p_holm": 1.0
+  },
+  {
+   "a": "tinyfish",
+   "b": "firecrawl",
+   "only_a": 2,
+   "only_b": 0,
+   "p": 0.5,
+   "p_holm": 1.0
+  },
+  {
+   "a": "linkup_fast",
+   "b": "exa_lite",
+   "only_a": 0,
+   "only_b": 0,
+   "p": 1.0,
+   "p_holm": 1.0
+  },
+  {
+   "a": "linkup_fast",
+   "b": "tavily_advanced",
+   "only_a": 0,
+   "only_b": 0,
+   "p": 1.0,
+   "p_holm": 1.0
+  },
+  {
+   "a": "linkup_fast",
+   "b": "firecrawl",
+   "only_a": 3,
+   "only_b": 0,
+   "p": 0.25,
+   "p_holm": 1.0
+  },
+  {
+   "a": "exa_lite",
+   "b": "tavily_advanced",
+   "only_a": 0,
+   "only_b": 0,
+   "p": 1.0,
+   "p_holm": 1.0
+  },
+  {
+   "a": "exa_lite",
+   "b": "firecrawl",
+   "only_a": 3,
+   "only_b": 0,
+   "p": 0.25,
+   "p_holm": 1.0
+  },
+  {
+   "a": "tavily_advanced",
+   "b": "firecrawl",
+   "only_a": 3,
+   "only_b": 0,
+   "p": 0.25,
+   "p_holm": 1.0
+  }
+ ],
+ "judge_agreement_AB": {
+  "items": 84,
+  "agree": 84,
+  "kappa": 1.0,
+  "B_accuracy_by_endpoint": {
+   "tinyfish": 13,
+   "linkup_fast": 14,
+   "exa_lite": 14,
+   "tavily_advanced": 14,
+   "firecrawl": 11,
+   "model_only": 0
+  }
+ },
+ "by_stratum": {
+  "lightly_covered": {
+   "n": 11,
+   "tinyfish_correct": 10,
+   "tinyfish_gold_in_snippets": 11,
+   "linkup_fast_correct": 11,
+   "linkup_fast_gold_in_snippets": 11,
+   "exa_lite_correct": 11,
+   "exa_lite_gold_in_snippets": 11,
+   "tavily_advanced_correct": 11,
+   "tavily_advanced_gold_in_snippets": 11,
+   "firecrawl_correct": 9,
+   "firecrawl_gold_in_snippets": 9
+  },
+  "well_covered": {
+   "n": 3,
+   "tinyfish_correct": 3,
+   "tinyfish_gold_in_snippets": 3,
+   "linkup_fast_correct": 3,
+   "linkup_fast_gold_in_snippets": 3,
+   "exa_lite_correct": 3,
+   "exa_lite_gold_in_snippets": 3,
+   "tavily_advanced_correct": 3,
+   "tavily_advanced_gold_in_snippets": 3,
+   "firecrawl_correct": 2,
+   "firecrawl_gold_in_snippets": 2
+  }
+ },
+ "model_only_correct_ids": [],
+ "by_tag": {
+  "disambiguation": {
+   "tinyfish_correct": 6,
+   "tinyfish_n": 6,
+   "linkup_fast_correct": 6,
+   "linkup_fast_n": 6,
+   "exa_lite_correct": 6,
+   "exa_lite_n": 6,
+   "tavily_advanced_correct": 6,
+   "tavily_advanced_n": 6,
+   "firecrawl_correct": 5,
+   "firecrawl_n": 6
+  },
+  "implicit_time": {
+   "tinyfish_correct": 2,
+   "tinyfish_n": 2,
+   "linkup_fast_correct": 2,
+   "linkup_fast_n": 2,
+   "exa_lite_correct": 2,
+   "exa_lite_n": 2,
+   "tavily_advanced_correct": 2,
+   "tavily_advanced_n": 2,
+   "firecrawl_correct": 1,
+   "firecrawl_n": 2
+  },
+  "low_coverage": {
+   "tinyfish_correct": 10,
+   "tinyfish_n": 11,
+   "linkup_fast_correct": 11,
+   "linkup_fast_n": 11,
+   "exa_lite_correct": 11,
+   "exa_lite_n": 11,
+   "tavily_advanced_correct": 11,
+   "tavily_advanced_n": 11,
+   "firecrawl_correct": 9,
+   "firecrawl_n": 11
+  },
+  "precision": {
+   "tinyfish_correct": 6,
+   "tinyfish_n": 6,
+   "linkup_fast_correct": 6,
+   "linkup_fast_n": 6,
+   "exa_lite_correct": 6,
+   "exa_lite_n": 6,
+   "tavily_advanced_correct": 6,
+   "tavily_advanced_n": 6,
+   "firecrawl_correct": 4,
+   "firecrawl_n": 6
+  },
+  "recency": {
+   "tinyfish_correct": 13,
+   "tinyfish_n": 14,
+   "linkup_fast_correct": 14,
+   "linkup_fast_n": 14,
+   "exa_lite_correct": 14,
+   "exa_lite_n": 14,
+   "tavily_advanced_correct": 14,
+   "tavily_advanced_n": 14,
+   "firecrawl_correct": 11,
+   "firecrawl_n": 14
+  }
+ },
+ "by_category": {
+  "acquirers": {
+   "tinyfish_correct": 2,
+   "tinyfish_n": 2,
+   "linkup_fast_correct": 2,
+   "linkup_fast_n": 2,
+   "exa_lite_correct": 2,
+   "exa_lite_n": 2,
+   "tavily_advanced_correct": 2,
+   "tavily_advanced_n": 2,
+   "firecrawl_correct": 2,
+   "firecrawl_n": 2
+  },
+  "cuts": {
+   "tinyfish_correct": 3,
+   "tinyfish_n": 3,
+   "linkup_fast_correct": 3,
+   "linkup_fast_n": 3,
+   "exa_lite_correct": 3,
+   "exa_lite_n": 3,
+   "tavily_advanced_correct": 3,
+   "tavily_advanced_n": 3,
+   "firecrawl_correct": 1,
+   "firecrawl_n": 3
+  },
+  "financing": {
+   "tinyfish_correct": 2,
+   "tinyfish_n": 2,
+   "linkup_fast_correct": 2,
+   "linkup_fast_n": 2,
+   "exa_lite_correct": 2,
+   "exa_lite_n": 2,
+   "tavily_advanced_correct": 2,
+   "tavily_advanced_n": 2,
+   "firecrawl_correct": 2,
+   "firecrawl_n": 2
+  },
+  "hires": {
+   "tinyfish_correct": 4,
+   "tinyfish_n": 4,
+   "linkup_fast_correct": 4,
+   "linkup_fast_n": 4,
+   "exa_lite_correct": 4,
+   "exa_lite_n": 4,
+   "tavily_advanced_correct": 4,
+   "tavily_advanced_n": 4,
+   "firecrawl_correct": 4,
+   "firecrawl_n": 4
+  },
+  "offices": {
+   "tinyfish_correct": 2,
+   "tinyfish_n": 2,
+   "linkup_fast_correct": 2,
+   "linkup_fast_n": 2,
+   "exa_lite_correct": 2,
+   "exa_lite_n": 2,
+   "tavily_advanced_correct": 2,
+   "tavily_advanced_n": 2,
+   "firecrawl_correct": 2,
+   "firecrawl_n": 2
+  },
+  "products": {
+   "tinyfish_correct": 0,
+   "tinyfish_n": 1,
+   "linkup_fast_correct": 1,
+   "linkup_fast_n": 1,
+   "exa_lite_correct": 1,
+   "exa_lite_n": 1,
+   "tavily_advanced_correct": 1,
+   "tavily_advanced_n": 1,
+   "firecrawl_correct": 0,
+   "firecrawl_n": 1
+  }
+ }
+}

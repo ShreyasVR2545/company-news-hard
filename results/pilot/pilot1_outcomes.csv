@@ -1,0 +1,46 @@
+id,endpoint,answer,judge_A_correct,judge_A_confidence,judge_B_correct,judge_B_confidence,n_hits,answer_in_snippets,first_answer_rank,answer_bearing_snippets,snippet_chars_to_answer,snippet_chars_total,cited_url
+hp-01,tinyfish,Marit van Egmond,True,98,,,10,True,1,10,288,2309,https://esmmagazine.com/fresh-produce/former-albert-heijn-ceo-takes-top-job-at-royal-a-ware-326391
+hp-01,linkup_fast,Marit van Egmond,True,98,,,10,True,1,10,1093,13130,https://www.royal-aware.com/en/marit-van-egmond-joins-royal-a-ware%E2%80%99s-group-executive-board-as-ceo.html
+hp-01,model_only,Jan Anker,False,95,,,0,False,,0,,0,
+hp-02,tinyfish,Sebastian Gundel,True,98,,,10,True,1,9,233,2164,https://www.retail-insight-network.com/news/kingfisher-names-sebastian-gundel-as-its-next-ceo/
+hp-02,linkup_fast,Sebastian Gundel,True,98,,,10,True,2,9,3281,15214,https://www.kingfisher.com/media/news/2026/kingfisher-appoints-new-ceo
+hp-02,model_only,Thierry Garnier,False,95,,,0,False,,0,,0,
+hp-03,tinyfish,$100 million,True,98,,,10,True,1,9,258,2429,https://growthlist.co/rox-100m-series-b-1-3b-databricks-ventures-ai-revenue-agent/
+hp-03,linkup_fast,$100 million,True,98,,,10,True,1,10,514,10515,https://finance.yahoo.com/technology/ai/articles/rox-raises-100-million-series-130000681.html
+hp-03,model_only,$50 million,False,95,,,0,False,,0,,0,
+hp-04,tinyfish,$35 million,True,98,,,10,True,1,9,250,2465,https://thenextweb.com/news/graphon-labs-35m-series-a-ai-agent-memory
+hp-04,linkup_fast,$35 million,True,98,,,10,True,2,9,1760,11374,https://nstartup.me/news/2f2fb7e1-13ad-48a2-bb06-21896a0bfbda
+hp-04,model_only,$3 million,False,95,,,0,False,,0,,0,
+hp-05,tinyfish,$25 million,True,98,,,10,True,2,8,527,2410,https://technode.global/2026/11/12/luminal-raises-25m-series-a-to-cut-ai-inference-costs-beyond-nvidia-gpus/
+hp-05,linkup_fast,$25 million,True,98,,,10,True,2,9,2194,8537,https://www.aireport.net/Gn_b230d6d4035c
+hp-05,model_only,$19.2 million,False,95,,,0,False,,0,,0,
+hp-06,tinyfish,$125 million,True,98,,,10,True,1,9,268,2378,https://securityweek.com/corma-receives-125-million-to-train-foundation-models-for-defensive-cybersecurity
+hp-06,linkup_fast,$125 million,True,98,,,10,True,1,10,606,9820,https://geroundtable.com/corma-125-million-series-a-1-billion-valuation/
+hp-06,model_only,$5 million,False,95,,,0,False,,0,,0,
+hp-07,tinyfish,DB Info,True,98,,,10,True,1,7,239,2017,https://karlobag.eu/en/travel/deutsche-bahn-launches-db-info-a-free-app-for-train-times-platforms-and-services-10fra
+hp-07,linkup_fast,DB Info,True,98,,,10,True,1,10,1373,12183,https://www.newsworm.de/news/db-info-app-deutsche-bahn
+hp-07,model_only,DB Navigator,False,95,,,0,False,,0,,0,
+hp-08,tinyfish,TeamSync,True,98,,,7,True,3,2,623,1441,https://www.passionateinmarketing.com/angelbot-ai-introduces-teamsync-for-ai-driven-enterprise-knowledge-management/
+hp-08,linkup_fast,TeamSync,True,98,,,10,True,1,10,2258,14454,https://www.passionateinmarketing.com/angelbot-ai-introduces-teamsync-for-ai-driven-enterprise-knowledge-management/
+hp-08,model_only,,False,0,,,0,False,,0,,0,
+hp-09,tinyfish,Stripe,True,99,,,10,True,1,10,261,2454,https://ciol.com/news/pine-labs-stripe-partner-to-unify-retail-payments-in-singapore-12839664
+hp-09,linkup_fast,Stripe,True,99,,,10,True,1,10,2097,14016,https://www.pinelabs.com/media-analyst/pine-labs-launches-unified-commerce-solution-for-retailers-in-singapore-with-stripe
+hp-09,model_only,Mastercard,False,99,,,0,False,,0,,0,
+hp-10,tinyfish,Total Specific Solutions,True,98,,,10,True,1,9,277,2230,https://cbinsights.com/company/twinfinity/alternatives-competitors
+hp-10,linkup_fast,Total Specific Solutions (TSS),True,95,,,10,True,1,10,942,7032,https://twinfinity.com/en/about
+hp-10,model_only,Addnode Group,False,95,,,0,False,,0,,0,
+hp-11,tinyfish,Valsoft's TAG Software Group,True,95,,,10,True,1,10,301,2737,https://valsoftcorp.com/news/valsoft%E2%80%99s-tag-software-group-acquires-positive-solutions-a-uk-provider-of-healthcare-and-pharmacy-software
+hp-11,linkup_fast,Valsoft Corporation,True,95,,,10,True,1,10,483,16518,https://odessa.newsnetmedia.com/story/509453/valsofts-tag-software-group-acquires-positive-solutions-a-uk-provider-of-healthcare-and-pharmacy-software/
+hp-11,model_only,Clanwilliam Group,False,95,,,0,False,,0,,0,
+hp-12,tinyfish,11 Strand,True,98,,,10,True,2,3,507,2353,https://options-it.com/2026/10/13/options-announces-the-opening-of-a-new-london-office-in-the-heart-of-covent-garden
+hp-12,linkup_fast,11 Strand,True,98,,,10,True,1,10,1436,8725,https://finance.yahoo.com/markets/options/articles/options-announces-opening-london-office-111800607.html
+hp-12,model_only,Broadgate Tower,False,95,,,0,False,,0,,0,
+hp-13,tinyfish,Panama City,True,95,,,10,True,1,6,289,2150,https://app.dealroom.co/news/feed/mancini-opens-first-international-office-in-panama-city-expanding-into-latin-america
+hp-13,linkup_fast,Panama City,True,95,,,10,True,1,10,752,5793,https://signalnewswichita.com/press-releases/136955/mancini-expands-internationally-with-new-panama-city-office/
+hp-13,model_only,London,False,95,,,0,False,,0,,0,
+hp-14,tinyfish,"2,300",True,95,,,10,True,1,10,216,2380,https://live.euronext.com/en/financial-news/vodafone-deutschland-axe-2300-jobs-it-steps-cost-cutting-efforts
+hp-14,linkup_fast,"2,300 jobs",True,95,,,10,True,1,10,687,8880,https://adalytica.com/news/vodafone-germany-job-cuts-e167229c
+hp-14,model_only,"2,000",False,95,,,0,False,,0,,0,
+hp-15,tinyfish,Up to about 350 employees,True,95,,,10,True,1,10,269,2590,https://cellsdesk.com/articles/umicore-450m-hoboken-refining-cobalt-recycling.html
+hp-15,linkup_fast,Up to roughly 350 employees,True,95,,,9,True,1,9,1622,10175,https://www.umicore.com/en/media/newsroom/umicore-to-invest-450-million-euros-for-growth/
+hp-15,model_only,300,False,95,,,0,False,,0,,0,

@@ -1,0 +1,62 @@
+{
+ "pilot1": {
+  "tinyfish": {
+   "answer_in_snippets": "15/15",
+   "rank1": 12,
+   "mean_first_rank": 1.27,
+   "median_chars_to_answer": 269,
+   "median_chars_total": 2378,
+   "mean_answer_bearing": 8.1
+  },
+  "linkup_fast": {
+   "answer_in_snippets": "15/15",
+   "rank1": 12,
+   "mean_first_rank": 1.2,
+   "median_chars_to_answer": 1373,
+   "median_chars_total": 10515,
+   "mean_answer_bearing": 9.7
+  }
+ },
+ "repilot": {
+  "tinyfish": {
+   "answer_in_snippets": "14/14",
+   "rank1": 12,
+   "mean_first_rank": 1.71,
+   "median_chars_to_answer": 254,
+   "median_chars_total": 2370,
+   "mean_answer_bearing": 6.7
+  },
+  "linkup_fast": {
+   "answer_in_snippets": "14/14",
+   "rank1": 14,
+   "mean_first_rank": 1.0,
+   "median_chars_to_answer": 1006,
+   "median_chars_total": 9466,
+   "mean_answer_bearing": 8.4
+  },
+  "exa_lite": {
+   "answer_in_snippets": "14/14",
+   "rank1": 14,
+   "mean_first_rank": 1.0,
+   "median_chars_to_answer": 1152,
+   "median_chars_total": 5733,
+   "mean_answer_bearing": 8.8
+  },
+  "tavily_advanced": {
+   "answer_in_snippets": "14/14",
+   "rank1": 9,
+   "mean_first_rank": 1.43,
+   "median_chars_to_answer": 2190,
+   "median_chars_total": 14720,
+   "mean_answer_bearing": 8.0
+  },
+  "firecrawl": {
+   "answer_in_snippets": "11/14",
+   "rank1": 10,
+   "mean_first_rank": 1.09,
+   "median_chars_to_answer": 420,
+   "median_chars_total": 2457,
+   "mean_answer_bearing": 5.4
+  }
+ }
+}

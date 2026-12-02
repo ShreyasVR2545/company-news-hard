@@ -1,0 +1,85 @@
+id,endpoint,answer,judge_A_correct,judge_A_confidence,judge_B_correct,judge_B_confidence,n_hits,answer_in_snippets,first_answer_rank,answer_bearing_snippets,snippet_chars_to_answer,snippet_chars_total,cited_url
+rp-01,tinyfish,Rob Ward,True,98,True,100,10,True,1,9,255,2433,https://industrynews.albion-environmental.co.uk/2026/11/20/ai-and-data-consultancy-optima-partners-appoints-rob-ward-as-ceo-on-20-11-2026-at-606-am-consultancy-uk/
+rp-01,linkup_fast,Rob Ward,True,98,True,100,10,True,1,10,1312,9737,https://optimapartners.co.uk/insights/optima-partners-appoints-rob-ward-as-ceo-to-accelerate-next-phase-of-growth/
+rp-01,exa_lite,Rob Ward,True,98,True,100,10,True,1,7,771,3559,https://optimapartners.co.uk/insights/optima-partners-appoints-rob-ward-as-ceo-to-accelerate-next-phase-of-growth/
+rp-01,tavily_advanced,Rob Ward,True,98,True,100,10,True,1,10,2220,15168,https://scottishbusinessnews.net/ai-and-data-consultancy-appoints-new-ceo-to-lead-uk-and-european-growth
+rp-01,firecrawl,Rob Ward,True,98,True,100,9,True,1,9,725,3821,https://www.consultancy.uk/news/46296/ai-and-data-consultancy-optima-partners-appoints-rob-ward-as-ceo
+rp-01,model_only,Alan Crawley,False,95,False,100,0,False,,0,,0,
+rp-02,tinyfish,Ellen MacArthur Foundation,True,98,True,100,10,True,1,6,231,2547,https://bdaily.co.uk/articles/2026/11/15/sustainable-energy-first-appoints-new-strategy-chief
+rp-02,linkup_fast,Ellen MacArthur Foundation,True,98,True,100,10,True,1,10,793,8697,https://www.letsrecycle.com/news/appointments-round-up-18-11-2026/
+rp-02,exa_lite,Ellen MacArthur Foundation,True,98,True,100,10,True,1,10,1115,9169,https://www.sefirst.com/about/leadership-team/
+rp-02,tavily_advanced,Ellen MacArthur Foundation,True,98,True,100,10,True,1,9,2057,12650,https://www.sefirst.com/about/leadership-team
+rp-02,firecrawl,Ellen MacArthur Foundation,True,98,True,100,10,True,2,6,1144,3131,https://www.consultancy.uk/news/46228/sustainable-energy-first-welcomes-jonquil-hackenberg-as-chief-growth-officer
+rp-02,model_only,Inenco,False,95,False,100,0,False,,0,,0,
+rp-03,tinyfish,BDO,True,98,True,100,10,True,1,8,266,2189,https://sussexexpress.co.uk/your-world/mha-expands-gatwick-office-with-partner-appointment-following-crawley-move-9353126
+rp-03,linkup_fast,BDO,True,98,True,100,10,True,1,10,910,8811,https://www.sussexexpress.co.uk/your-world/mha-expands-gatwick-office-with-partner-appointment-following-crawley-move-9353126
+rp-03,exa_lite,BDO,True,98,True,100,10,True,1,9,910,5009,https://www.mha.co.uk/news/mha-expands-gatwick-office-with-partner-appointment-following-crawley-move
+rp-03,tavily_advanced,BDO,True,98,True,100,10,True,1,9,2014,4388,https://www.consultancy.uk/news/amp/46240/owen-pettifor-joins-mha-gatwick-office-as-partner
+rp-03,firecrawl,BDO,True,98,True,100,9,True,1,8,418,2300,https://www.consultancy.uk/news/46240/owen-pettifor-joins-mha-gatwick-office-as-partner
+rp-03,model_only,Mazars,False,95,False,100,0,False,,0,,0,
+rp-04,tinyfish,"Lockton, Inc.",True,95,True,100,10,True,1,3,195,2301,https://ng.investing.com/news/stock-market-news/bellring-brands-names-travis-leonard-as-new-cfo-93CH-2815549
+rp-04,linkup_fast,"Lockton, Inc.",True,95,True,100,10,True,1,10,584,13416,https://www.manilatimes.net/2026/11/18/tmt-newswire/globenewswire/bellring-brands-announces-cfo-transition/2473010
+rp-04,exa_lite,"Lockton, Inc.",True,95,True,100,10,True,1,10,368,6822,https://www.investing.com/news/company-news/bellring-brands-names-travis-leonard-as-new-cfo-93CH-5035687
+rp-04,tavily_advanced,"Lockton, Inc.",True,95,True,100,10,True,3,6,6583,15504,https://www.nugget.ca/press-releases/globe-newswire/bellring-brands-announces-cfo-transition
+rp-04,firecrawl,"Lockton, Inc.",True,95,True,100,10,True,1,2,420,2272,https://bellring.com/news/bellring-brands-announces-cfo-transition
+rp-04,model_only,Post Holdings,False,95,False,100,0,False,,0,,0,
+rp-05,tinyfish,Garheng Kong,True,98,True,100,10,True,1,9,280,2496,https://bipsiq.com/galvanize-therapeutics-raises-130-million-in-series-d-led-by-healthquest-capital
+rp-05,linkup_fast,Garheng Kong,True,98,True,100,10,True,1,10,1582,10955,https://hoodline.com/2026/11/redwood-city-s-galvanize-therapeutics-lands-130m-to-push-cancer-device-platform/
+rp-05,exa_lite,Garheng Kong,True,98,True,100,10,True,1,10,1451,4575,https://www.prnewswire.com/news-releases/galvanize-therapeutics-raises-130-million-in-oversubscribed-series-d-financing-to-accelerate-commercial-growth-and-advance-pef-innovation-302939618.html
+rp-05,tavily_advanced,"Garheng Kong, MD, PhD",True,95,True,100,10,True,1,9,773,12467,https://www.finsmes.com/2026/11/galvanize-therapeutics-raises-130m-in-series-d-financing.html
+rp-05,firecrawl,Garheng Kong,True,98,True,100,10,True,1,9,438,3886,https://www.finsmes.com/2026/11/galvanize-therapeutics-raises-130m-in-series-d-financing.html
+rp-05,model_only,Dave Geier,False,95,False,100,0,False,,0,,0,
+rp-06,tinyfish,$5.5 million,True,95,True,100,10,True,1,9,254,2417,https://finsmes.com/2026/11/hoplite-raises-5-5m-in-funding.html
+rp-06,linkup_fast,$5.5 million,True,95,True,100,10,True,1,10,1417,11658,https://www.irishtimes.com/business/2026/11/20/irish-founded-software-start-up-hoplite-raises-55m-in-funding/
+rp-06,exa_lite,$5.5 million,True,95,True,100,10,True,1,10,1189,5574,https://www.irishtimes.com/business/2026/11/20/irish-founded-software-start-up-hoplite-raises-55m-in-funding/
+rp-06,tavily_advanced,$5.5 million,True,95,True,100,10,True,2,9,2215,14273,https://dtawards.ie/news/hoplite-lands-55-million-to-move-ai-coding-agents-into-the-cloud
+rp-06,firecrawl,$5.5 million,True,95,True,100,10,True,1,10,437,9114,https://www.irishtimes.com/business/2026/11/20/irish-founded-software-start-up-hoplite-raises-55m-in-funding/
+rp-06,model_only,,False,0,False,0,0,False,,0,,0,
+rp-08,tinyfish,BridgePro Buyer,False,95,False,95,10,True,9,1,2060,2280,https://www.businessmanagementrevieweurope.com/insight/bridgepro-buyer:-bringing-enterprise-grade-procurement-to-the-mid-market-cid-762
+rp-08,linkup_fast,Procurement as a Service,True,98,True,100,10,True,1,3,759,6462,https://www.consultancy.uk/news/46192/bridgepro-launches-ai-powered-procurement-platform
+rp-08,exa_lite,Procurement as a Service,True,98,True,100,10,True,1,5,10303,22838,https://www.globalsources.com/sourcing-digest/bridgepro-launches-ai-powered-procurement-platform/
+rp-08,tavily_advanced,Procurement as a Service,True,98,True,100,9,True,2,7,3540,15969,https://www.consultancy.uk/news/46192/bridgepro-launches-ai-powered-procurement-platform
+rp-08,firecrawl,BridgePro Procure AI,False,95,False,95,10,False,,0,,2151,https://app.bridgeprocurement.com/
+rp-08,model_only,BridgeProcure,False,95,False,100,0,False,,0,,0,
+rp-09,tinyfish,Angostura Group,True,98,True,100,10,True,1,9,260,2323,https://pulse2.com/angostura-group-acquires-air-control-and-names-mario-flores-ceo
+rp-09,linkup_fast,Angostura Group LLC,True,95,True,100,10,True,1,10,1102,9155,https://www.citybiz.co/article/933984/angostura-group-acquires-air-control-names-mario-flores-president-and-ceo/
+rp-09,exa_lite,Angostura Group LLC,True,95,True,100,10,True,1,8,671,3717,https://www.einpresswire.com/article/957044193/air-control-inc-announces-new-ownership-continuing-its-legacy-of-quality-and-service
+rp-09,tavily_advanced,Angostura Group LLC,True,95,True,100,10,True,1,8,1821,16793,https://www.citybiz.co/article/933984/angostura-group-acquires-air-control-names-mario-flores-president-and-ceo
+rp-09,firecrawl,Angostura Group LLC,True,95,True,100,9,True,1,6,217,5678,https://dealroom.co/news/173159-angostura-group-buys-air-control-taps-mario-flores-as-ceo/
+rp-09,model_only,SP Industries,False,95,False,100,0,False,,0,,0,
+rp-10,tinyfish,Apave,True,92,True,100,10,True,1,10,207,2444,https://apave.com/en/News/Press-releases/Acquisition-of-Praxis42-
+rp-10,linkup_fast,Apave,True,92,True,100,10,True,1,10,858,10519,https://radar-innovation.dealroom.co/news/note/apave-buys-uk-compliance-specialist-praxis42-to-deepen-grc-offer
+rp-10,exa_lite,Apave Group,True,98,True,100,10,True,1,10,2722,7654,https://pitchbook.com/profiles/company/127136-17
+rp-10,tavily_advanced,Apave,True,92,True,100,10,True,1,9,1677,15564,https://app.dealroom.co/news/note/apave-buys-uk-compliance-specialist-praxis42-to-deepen-grc-offer
+rp-10,firecrawl,Apave,True,92,True,100,10,True,1,6,5489,8230,https://www.apave.com/en/News/Press-releases/Acquisition-of-Praxis42-
+rp-10,model_only,Evac+Chair Group,False,95,False,100,0,False,,0,,0,
+rp-11,tinyfish,Reading,True,98,True,100,10,True,3,3,684,2297,https://debretts.com/debretts-opens-reading-office-to-expand-regional-presence
+rp-11,linkup_fast,Reading,True,98,True,100,10,True,1,6,1926,7788,https://www.consultancy.uk/news/46222/debretts-opens-reading-office-to-expand-regional-presence
+rp-11,exa_lite,Reading,True,98,True,100,10,True,1,9,689,4490,https://debretts.com/debretts-opens-reading-office-to-expand-regional-presence/
+rp-11,tavily_advanced,Reading,True,98,True,100,10,True,1,4,197,11122,https://www.consultancy.uk/news/46222/debretts-opens-reading-office-to-expand-regional-presence
+rp-11,firecrawl,Reading,True,98,True,100,9,True,1,6,197,2133,https://debretts.com/debretts-opens-reading-office-to-expand-regional-presence/
+rp-11,model_only,Winchester,False,95,False,100,0,False,,0,,0,
+rp-12,tinyfish,Newport,True,98,True,100,10,True,1,6,234,2468,https://bdaily.co.uk/articles/2026/11/20/accountancy-firm-expands-with-welsh-acquisition
+rp-12,linkup_fast,Newport,True,98,True,100,10,True,1,10,837,9195,https://bdaily.co.uk/articles/2026/11/20/accountancy-firm-expands-with-welsh-acquisition
+rp-12,exa_lite,Newport,True,98,True,100,10,True,1,9,1229,6907,https://www.bishopfleming.co.uk/insights/were-growing-and-wales-just-start
+rp-12,tavily_advanced,Newport,True,98,True,100,10,True,2,9,2347,15221,https://bdaily.co.uk/articles/2026/11/20/accountancy-firm-expands-with-welsh-acquisition
+rp-12,firecrawl,Newport,True,98,True,100,10,True,1,8,210,2581,https://www.wales247.co.uk/bishop-fleming-acquires-newport-accountancy-firm-kilsby-williams
+rp-12,model_only,Cardiff,False,95,False,100,0,False,,0,,0,
+rp-13,tinyfish,Dec. 30,True,95,True,100,10,True,1,5,276,2705,https://bizjournals.com/kansascity/news/2026/11/23/flexible-packaging-company-closing-kc-facility.html
+rp-13,linkup_fast,"December 30, 2026",True,98,True,100,10,True,1,9,1352,13625,https://www.jobsnhire.com/articles/60404/20261124/gateway-packaging-kansas-city-plant-closure-layoffs.htm
+rp-13,exa_lite,"December 30, 2026",True,98,True,100,10,True,1,6,1923,5297,https://content.govdelivery.com/attachments/MODHEWD/2026/11/23/file_attachments/3868268/Gateway%20Packaging%20Company-ProAmpac%20WARN%20-%20Kansas%20City.pdf
+rp-13,tavily_advanced,"December 30, 2026",True,98,True,100,10,True,1,8,2165,9980,https://www.jobsnhire.com/articles/60404/20261124/gateway-packaging-kansas-city-plant-closure-layoffs.htm
+rp-13,firecrawl,December 2026,False,95,False,95,10,False,,0,,2295,https://www.facebook.com/61585240964567/posts/warn-notice-missouri-gateway-packaging-company-proampac-will-permanently-close-i/122145247077174698/
+rp-13,model_only,"November 17, 2023",False,95,False,100,0,False,,0,,0,
+rp-14,tinyfish,about 8%,True,98,True,100,10,True,1,9,233,1953,https://kltv.com/2026/11/24/tyler-pipe-lays-off-8-percent-workforce
+rp-14,linkup_fast,about 8%,True,98,True,100,10,True,1,1,344,5882,https://www.kltv.com/2026/11/24/tyler-pipe-lays-off-8-percent-workforce/
+rp-14,exa_lite,About 8%,True,98,True,100,10,True,1,10,1440,5893,https://www.kltv.com/2026/11/24/tyler-pipe-lays-off-8-percent-workforce/
+rp-14,tavily_advanced,about 8%,True,98,True,100,10,True,2,6,2566,9117,https://www.thelayoff.com/t/1m8tbzz5s
+rp-14,firecrawl,about 8%,True,98,True,100,10,True,1,6,189,2334,https://www.kltv.com/2026/11/24/tyler-pipe-lays-off-8-percent-workforce/
+rp-14,model_only,50%,False,95,False,100,0,False,,0,,0,
+rp-15,tinyfish,"January 12, 2027",True,98,True,100,10,True,1,7,221,2321,https://todayslayoffs.com/layoffs/qualcomm-2026-11-13-1210
+rp-15,linkup_fast,"January 12, 2027",True,98,True,100,10,True,1,9,1803,15455,https://www.finalroundai.com/blog/qualcomm-layoffs
+rp-15,exa_lite,"January 12, 2027",True,98,True,100,10,True,1,10,504,9741,https://www.calcalistech.com/ctechnews/article/dndv59ub2
+rp-15,tavily_advanced,"January 12, 2027",True,98,True,100,10,True,1,9,2310,17533,https://www.finalroundai.com/blog/qualcomm-layoffs
+rp-15,firecrawl,,False,0,False,0,10,False,,0,,2141,
+rp-15,model_only,January 2027,False,95,False,95,0,False,,0,,0,
