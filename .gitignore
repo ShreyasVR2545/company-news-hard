@@ -14,6 +14,7 @@ reference/
 data/hard/heldout.jsonl
 data/hard/candidates*.jsonl
 data/hard/drafts/
+data/hard/verified*.jsonl
 results/hard/
 review/review_decisions*.json
 review/*.html
