@@ -3,10 +3,20 @@
 .env.*
 !.env.example
 
-# AI-workflow files (local only)
+# AI-workflow and personal files (local only)
+*NOTES*.md
+*notes*.md
+*STATUS*.md
+*status*.md
+*BRIEF*.md
+*PROMPT*.md
+*prompt*.txt
 CLAUDE.md
 BRIEF.md
 .claude/
+
+# personal review pages and decision files (the builders in src/ and scripts/ are project code)
+review/
 
 # private and bulky data
 cache/
@@ -16,8 +26,6 @@ data/hard/candidates*.jsonl
 data/hard/drafts/
 data/hard/verified*.jsonl
 results/hard/
-review/review_decisions*.json
-review/*.html
 
 # python
 __pycache__/
