@@ -43,17 +43,41 @@ def support(rec: dict[str, Any], limit: int = 3) -> list[dict[str, Any]]:
     return out[:limit]
 
 
+def _norm(text: str) -> str:
+    return " ".join(text.lower().replace(",", " ").replace(".", " ").split())
+
+
 def select(records: list[dict[str, Any]], total: int = 18, seed: int = 0) -> list[dict[str, Any]]:
+    """Fill up to `total` in priority order: (1) all A/B disagreements; (2) agreements where the judges differ
+    from a literal gold match; (3) answers judged incorrect from a search endpoint; (4) answers judged correct but
+    worded differently from gold, one per question; (5) a seeded random fill of the remaining agreements."""
     judged = [r for r in records if r["judge_A"].get("called") or r["judge_B"].get("called")]
-    dis = [r for r in judged if r["judge_A"]["correct"] != r["judge_B"]["correct"]]
+    groups: list[tuple[str, list[dict[str, Any]]]] = [
+        ("judges disagree", [r for r in judged if r["judge_A"]["correct"] != r["judge_B"]["correct"]])]
     agree = [r for r in judged if r["judge_A"]["correct"] == r["judge_B"]["correct"]]
+    groups.append(("judges differ from a literal gold match",
+                   [r for r in agree if (suggestion(r)["verdict"] == "correct") != r["judge_A"]["correct"]]))
+    groups.append(("search endpoint answer judged incorrect",
+                   [r for r in agree if not r["judge_A"]["correct"] and r["endpoint"] != "model_only"]))
+    seen_ids: set[str] = set()
+    reworded = []
+    for r in agree:
+        if r["judge_A"]["correct"] and _norm(r["answer"]) != _norm(r["gold"]) and r["id"] not in seen_ids:
+            seen_ids.add(r["id"])
+            reworded.append(r)
+    groups.append(("judged correct, worded differently from gold", reworded))
+    chosen: list[dict[str, Any]] = []
+    keys: set[tuple[str, str]] = set()
+    for why, rows in groups:
+        for r in rows:
+            if len(chosen) < total and (r["id"], r["endpoint"]) not in keys:
+                keys.add((r["id"], r["endpoint"]))
+                chosen.append({**r, "disagree": why == "judges disagree", "why": why})
+    rest = [r for r in agree if (r["id"], r["endpoint"]) not in keys]
     rng = random.Random(seed)
-    k = max(0, min(len(agree), total - len(dis)))
-    yes = [r for r in agree if r["judge_A"]["correct"]]
-    no = [r for r in agree if not r["judge_A"]["correct"]]
-    k_no = min(len(no), k // 2)
-    sample = rng.sample(no, k_no) + rng.sample(yes, min(len(yes), k - k_no))
-    return [{**r, "disagree": True} for r in dis] + [{**r, "disagree": False} for r in sample]
+    for r in rng.sample(rest, max(0, min(len(rest), total - len(chosen)))):
+        chosen.append({**r, "disagree": False, "why": "random sample of agreements"})
+    return chosen
 
 
 def build(records: list[dict[str, Any]], *, source_name: str, built: str, total: int = 18) -> str:
@@ -62,7 +86,7 @@ def build(records: list[dict[str, Any]], *, source_name: str, built: str, total:
         cards.append({
             "key": f"{r['id']}|{r['endpoint']}", "id": r["id"], "endpoint": r["endpoint"], "question": r["question"],
             "gold": r["gold"], "accepted": r.get("accepted", []), "answer": r["answer"],
-            "cited_url": r.get("cited_url"), "disagree": r["disagree"], "support": support(r),
+            "cited_url": r.get("cited_url"), "disagree": r["disagree"], "why": r["why"], "support": support(r),
             "A": {k: r["judge_A"].get(k) for k in ("correct", "confidence", "note")},
             "B": {k: r["judge_B"].get(k) for k in ("correct", "confidence", "note")},
             "suggestion": suggestion(r),
@@ -156,7 +180,7 @@ function render() {
   const sup = c.support.length ? c.support.map(x => `<div class="snip">${x.html}<br><a href="${esc(x.url)}" target="_blank" rel="noopener">#${x.rank} ${esc(x.url)}${x.cited ? " (cited by extractor)" : ""}</a>${x.kind === "answer" ? ' <span class="muted">(matches the extracted answer, not gold)</span>' : ""}</div>`).join("")
     : '<span class="nosup">no supporting snippet</span>';
   document.getElementById("card").innerHTML = `<div class="card">
-    <div class="meta"><span>${esc(c.id)}</span><span>${esc(c.endpoint)}</span>${c.disagree ? '<span class="dis">judges disagree</span>' : "<span>judges agree</span>"}</div>
+    <div class="meta"><span>${esc(c.id)}</span><span>${esc(c.endpoint)}</span>${c.disagree ? '<span class="dis">judges disagree</span>' : "<span>judges agree</span>"}<span>why shown: ${esc(c.why)}</span></div>
     <div class="q">${esc(c.question)}</div>
     <div class="gold">Gold: <b>${esc(c.gold)}</b> ${c.accepted.length ? `<span class="muted">accepted: ${c.accepted.map(esc).join(" | ")}</span>` : ""}</div>
     <div class="ans">Extracted answer: <b>${esc(c.answer) || "<i>(empty)</i>"}</b></div>
