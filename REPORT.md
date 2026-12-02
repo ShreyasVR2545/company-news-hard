@@ -11,16 +11,20 @@ The power analysis is in [docs/POWER.md](docs/POWER.md).
 ### Hypotheses
 
 - **H1.** On the hard split, the top endpoints are no longer saturated, and more endpoint pairs are
-  significantly separated than on the public set after Holm correction.
-  - **H1a (saturation):** holds if the best endpoint's hard-set accuracy has a 95% bootstrap upper bound
-    below 95%.
-  - **H1b (separation, primary):** holds if S_hard > the median of S over 2,000 random size-matched subsets
-    of the 100 public questions. S is the number of the 10 endpoint pairs separated by an exact two-sided
-    McNemar test with Holm correction at alpha 0.05, within each set. Subsets have n = n_hard and are drawn
-    without replacement.
-  - **H1b (secondary, conservative):** S_hard > S on all 100 public questions.
+  significantly separated than on the public set after Holm correction. S below is the number of the 10
+  endpoint pairs separated by an exact two-sided McNemar test with Holm correction at alpha 0.05, within one
+  set.
+  - **H1a (saturation, headline primary):** holds if the best endpoint's hard-set accuracy has a 95%
+    percentile-bootstrap upper bound below 95%.
+  - **H1b (separation, primary):** holds if S_hard >= 2.
+  - H1 as a whole is supported only if both H1a and H1b hold. Because both must pass, no further
+    correction across the two is needed (intersection-union test).
+  - **H1b-s1 (secondary):** S_hard > the median of S over 2,000 random size-matched subsets of the 100
+    public questions (n = n_hard, drawn without replacement).
+  - **H1b-s2 (secondary, conservative):** S_hard > S on all 100 public questions.
   - **H1c (exploratory):** at least one Holm-separated pair among the three endpoints that share their
     Tier 1 (Exa `lite`, Linkup `fast`, Tavily `advanced`).
+  - All five results are reported whatever their outcome.
 - **H2.** Two judges from different model families agree with each other and with a human on most items, and
   their disagreements concentrate in identifiable categories. "Most items" means raw agreement of at least 90%
   between Judge A and Judge B on all judged items, and at least 85% between each judge and the human on the
@@ -60,13 +64,16 @@ Every question must meet all of these:
 1. It is about one company event in one of the six categories, first publicly reported between
    **2026-09-15** and **7 days before the search run**. Questions younger than 7 days at run time are excluded
    automatically. Within 48 hours before the Phase 4 run, every `implicit_time` question is re-checked for a
-  newer event of the same type. Any change goes to the human reviewer and is listed as an amendment.
+   newer event of the same type. Any change goes to the human reviewer and is listed as an amendment.
 2. The full gold answer appears in one document, either a primary source (newsroom, press wire, regulator) or
    a reputable outlet. A second independent source confirms it, or the question carries a `single_source`
    flag. At least one source is free to read in English.
-3. It has one gold answer plus listed acceptable variants. The company is named unambiguously, with a domain or
-   location added when names collide. The question does not contain the gold token (their keep-gate).
-4. It carries **at least 2 of the 5 hardness tags**:
+3. It has one gold answer plus listed acceptable variants. The question does not contain the gold token
+   (their keep-gate).
+4. The question contains **no domains, tickers, URLs or other company identifiers** (registry numbers, ISINs,
+   LEIs). This follows the plain-name style of most Openbenchmarks questions. When names collide, the company is disambiguated with
+   plain descriptors only: sector, country or city, or a product name. A pre-screen script checks this.
+5. It carries **at least 2 of the 5 hardness tags**:
    - `low_coverage`: private company, or not listed on a major exchange, or headquartered outside the US. Also,
      at most 3 distinct news domains besides the company and wire copies reported the event when drafted.
    - `disambiguation`: another company has the same or a similar name, or the same company had a similar event
@@ -76,7 +83,7 @@ Every question must meet all of these:
    - `recency`: the event is at most 8 weeks old at the search run.
    - `implicit_time`: the question says "latest", "most recent" or "new" without a date, and an older event of
      the same type would give a wrong answer.
-5. Quotas over the verified set: each tag on at least 25% of questions, and `low_coverage` on at most 60% (to
+6. Quotas over the verified set: each tag on at least 25% of questions, and `low_coverage` on at most 60% (to
    avoid a floor effect).
 
 **Exclusions:**
@@ -125,14 +132,17 @@ Their public set has only 3 new-office and 2 headcount questions.
 
 - **Planned size:** 80 verified hard questions, the review-time cap. About 95 candidates will be drafted,
   including the pilot 15.
-- **Power at n = 80** (simulation in docs/POWER.md): H1b-primary power is 1.00 if endpoint accuracies spread
-  wide (78/68/60/50/42%) and 0.80–0.91 if moderate (78/72/66/60/54%). If they are narrow (78/75/72/69/66%),
-  power is only 0.21–0.27 at any size up to 80.
+- **H1a power at n = 80** (exact, docs/POWER.md): 0.99 if the best endpoint's true accuracy is 78%, 0.78 at
+  85%, 0.50 at 88%, 0.28 at 90%. The pilot target (60–85%) is set so that H1a is well powered.
+- **H1b power at n = 80** (simulation, docs/POWER.md), P(S_hard >= 2): 0.97–1.00 if endpoint accuracies spread
+  wide (78/68/60/50/42%), 0.58–0.74 if moderate (78/72/66/60/54%), 0.08–0.10 if narrow (78/75/72/69/66%).
+  The ranges cover a shared question-difficulty SD of 1 or 2 on the logit scale.
+- **Secondary tests at n = 80:** H1b-s1 (beat the matched public median, which is 0) has power 1.00 / 0.80–0.91 /
+  0.21–0.27 under the same three spreads. H1b-s2 must beat their board's spread on the full public set, which
+  already separates about 1.3 pairs on average, so it has the least power.
 - **Consequence:** H1b is confirmatory only if the pilot suggests at least a moderate spread. Otherwise it is
-  reported as **exploratory**, and this is decided and recorded before Phase 4.
-- **Conservative check:** on the full public set, their board's spread already separates about 1.3 pairs on
-  average, so the secondary H1b (beat the full public set) has lower power: P(at least 2 pairs) is 0.58–0.74
-  at n = 80 under the moderate spread.
+  reported as **exploratory**, and this is decided and recorded before Phase 4. H1a stays confirmatory if the
+  pilot's best score is in the 60–85% target.
 
 ### Disclosure
 
@@ -143,4 +153,18 @@ Their public set has only 3 new-office and 2 headcount questions.
 
 ### Amendments
 
-None yet.
+All three were made on **2026-12-02**, after GATE 1 and before any pilot question was drafted or any vendor was
+run on a benchmark question. See D1.4–D1.6 in docs/DECISIONS.md.
+
+1. **No identifiers in questions.** New frozen rule 4: no domains, tickers, URLs or company identifiers; use
+   descriptors instead. Reason: most of their questions name the company in plain words (91 of 100; the
+   other 9 add a domain in brackets, e.g. "Takt (takt.com)"), and a domain hands the search engine an exact
+   match, which would make a disambiguation question easy.
+2. **H1 primaries reordered.** H1a (saturation) is now the headline primary. The separation primary H1b now
+   requires S_hard >= 2. The earlier primary (beat the matched public median, which is 0, so one pair was
+   enough) becomes secondary H1b-s1. Reason: a bar of one separated pair was too low to mean "restores
+   separation".
+3. **Review page shows source dates.** Each question card shows the publication date exactly as written on the
+   source page, next to the quote, with a red flag if it is before 2026-09-15 or within 7 days of the day the
+   page is opened. Reason: search-summary dates were wrong once in Phase 1 (a June deal summarised as
+   November).

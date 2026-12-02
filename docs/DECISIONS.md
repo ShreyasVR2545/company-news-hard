@@ -89,3 +89,42 @@ rate is above 15%, we switch to A before Phase 4, and decide that on the miss ra
 
 **Choice: A.** It mirrors their single-judge protocol and is fixed before any results exist. C would choose the
 judge after seeing the data.
+
+## Preregistration amendments (2026-12-02, after GATE 1, before any pilot drafting or vendor run)
+
+The human reviewer requested all three. The options are recorded here so the trade-off is visible.
+
+## D1.4 How to disambiguate company names in questions
+
+| Option | Validity | Cost | Effort | Value | Total |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| A. **No identifiers**: no domains, tickers, URLs or registry IDs; plain descriptors (sector, country, product) only | 5 | 5 | 4 | 5 | 19 |
+| B. Allow a domain in brackets when names collide (as in 9 of their 100 public questions) | 3 | 5 | 5 | 3 | 16 |
+| C. Always add a domain | 2 | 5 | 5 | 2 | 14 |
+
+**Choice: A (reviewer decision).** A domain gives a search engine an exact-match key, which removes the very
+ambiguity the `disambiguation` tag tests; descriptors keep the question natural. Departure noted: their set
+uses a bracketed domain in 9 of 100 questions, so this is stricter than their style. `scripts/prescreen.py` checks it.
+
+## D1.5 Which H1 test is primary
+
+| Option | Validity | Cost | Effort | Value | Total |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| A. Keep "S_hard > matched public median" as the primary separation test | 3 | 5 | 5 | 3 | 16 |
+| B. **Saturation (best upper bound < 95%) as headline primary, plus S_hard >= 2 as separation primary; matched-median and full-public tests secondary** | 5 | 5 | 5 | 5 | 20 |
+| C. Saturation only; all separation tests secondary | 4 | 5 | 5 | 3 | 17 |
+
+**Choice: B (reviewer decision).** The matched public median is 0, so A passed with a single separated pair. B
+keeps a real separation bar and is an intersection-union test, so no extra multiplicity correction is needed.
+
+## D1.6 How the review page shows dates
+
+| Option | Validity | Cost | Effort | Value | Total |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| A. **Date exactly as written on the source page, next to the quote, with a red flag outside the window** (before 2026-09-15 or within 7 days of the day the page is opened) | 5 | 5 | 4 | 5 | 19 |
+| B. Show only the drafter's ISO `event_date` | 3 | 5 | 5 | 2 | 15 |
+| C. Fetch dates automatically from page metadata at build time | 4 | 4 | 2 | 4 | 14 |
+
+**Choice: A (reviewer decision).** The reviewer checks the date against the page text, not against the
+drafter's reading of it; a summarised date was wrong once in Phase 1. The window flag is computed when the page
+is opened, so it stays correct if review happens days after drafting.
